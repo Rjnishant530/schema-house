@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>SchemaHouse</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B5CE6"/>
+      <stop offset="1" stop-color="#17348C"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <polyline points="250,478 512,258 774,478" fill="none" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="482" y1="640" x2="542" y2="640" stroke="#FFB547" stroke-width="22"/>
+  <clipPath id="card272"><rect x="272" y="512" width="210" height="260" rx="30"/></clipPath>
+  <rect x="272" y="512" width="210" height="260" rx="30" fill="#FFFFFF"/>
+  <rect x="272" y="512" width="210" height="64" fill="#FFB547" clip-path="url(#card272)"/>
+  <line x1="306" y1="612" x2="417" y2="612" stroke="#C9D6F5" stroke-width="22" stroke-linecap="round"/>
+  <line x1="306" y1="668" x2="394" y2="668" stroke="#C9D6F5" stroke-width="22" stroke-linecap="round"/>
+  <line x1="306" y1="724" x2="405" y2="724" stroke="#C9D6F5" stroke-width="22" stroke-linecap="round"/>
+  <clipPath id="card542"><rect x="542" y="512" width="210" height="260" rx="30"/></clipPath>
+  <rect x="542" y="512" width="210" height="260" rx="30" fill="#FFFFFF"/>
+  <rect x="542" y="512" width="210" height="64" fill="#FFB547" clip-path="url(#card542)"/>
+  <line x1="576" y1="612" x2="687" y2="612" stroke="#C9D6F5" stroke-width="22" stroke-linecap="round"/>
+  <line x1="576" y1="668" x2="664" y2="668" stroke="#C9D6F5" stroke-width="22" stroke-linecap="round"/>
+  <line x1="576" y1="724" x2="675" y2="724" stroke="#C9D6F5" stroke-width="22" stroke-linecap="round"/>
+</svg>
