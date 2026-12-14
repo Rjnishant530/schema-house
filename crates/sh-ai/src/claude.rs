@@ -1,7 +1,6 @@
 //! `claude` (Claude Code) adapter.
 //!
-//! Flags confirmed against `claude --help` of Claude Code 2.1.332 (see
-//! `docs/ai-adapter-verification.md`):
+//! Flags confirmed against `claude --help` of Claude Code 2.1.332:
 //! - `-p` (print/headless; the prompt is read from stdin because no prompt argument is given)
 //! - `--output-format json` — one JSON envelope on stdout:
 //!   `{"type":"result","subtype":"success","is_error":false,"result":"<text>",
@@ -23,7 +22,7 @@ use crate::cli::{
 };
 
 /// Claude Code versions whose tool-free / prompt-injection behavior passed the manual
-/// verification in `docs/ai-adapter-verification.md`. EMPTY until the owner verifies:
+/// verification. EMPTY until the owner verifies:
 /// every version is experimental (disabled by default).
 ///
 /// Example entry after verification:

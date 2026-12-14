@@ -139,7 +139,7 @@ jobs:
           prepare dbmate-postgres postgresql
           prepare large-1000 sqlite
 
-      # The steps of the workflow in docs/cli.md, against dbmate-postgres with
+      # The documented CLI workflow steps, against dbmate-postgres with
       # the binary built above instead of a downloaded release.
       - name: Documented workflow (dbmate-postgres)
         working-directory: ${{ runner.temp }}/dbmate-postgres

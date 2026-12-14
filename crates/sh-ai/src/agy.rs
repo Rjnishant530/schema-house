@@ -1,5 +1,5 @@
 //! `agy` (Antigravity CLI) adapter. NOT installed on the implementation machine; flags come
-//! from the official headless docs (see `docs/ai-adapter-verification.md`).
+//! from the official headless docs.
 //!
 //! - `-p <static instruction>` — headless run. All repo data is on stdin; the docs do not
 //!   say how stdin combines with `-p`, which is one of the owner's verification items.

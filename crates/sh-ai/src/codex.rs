@@ -1,5 +1,5 @@
 //! `codex` (OpenAI Codex CLI) adapter. NOT installed on the implementation machine; flags
-//! come from the official non-interactive docs (see `docs/ai-adapter-verification.md`).
+//! come from the official non-interactive docs.
 //!
 //! - `exec` — non-interactive run; the trailing `-` reads the prompt from stdin.
 //! - `--sandbox read-only` — still allows commands that READ files, so this adapter must

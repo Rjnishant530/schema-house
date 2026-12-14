@@ -12,7 +12,7 @@ name: Release
 # Signing and notarization run only when the matching repository secrets exist;
 # without them the workflow still produces unsigned installers. Nothing is
 # published: installers are uploaded as workflow artifacts and the repository
-# owner decides whether and where to publish them. See docs/releasing.md.
+# owner decides whether and where to publish them.
 
 on:
   push:
@@ -453,7 +453,7 @@ jobs:
           ls -l "dist/$name"
 
       # A loose binary cannot be stapled, so the zip is notarized and
-      # Gatekeeper looks the ticket up online on first run (docs/cli.md).
+      # Gatekeeper looks the ticket up online on first run.
       - name: Notarize macOS archive
         if: matrix.platform == 'macos' && env.HAS_APPLE_SIGNING == 'true' && env.HAS_APPLE_NOTARIZATION == 'true'
         env:

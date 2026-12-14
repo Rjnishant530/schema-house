@@ -110,8 +110,8 @@ schemahouse-cli export db/migrations --format html --output viewer.html
 ```
 
 The viewer contains the full schema and its comments; do not host it publicly
-unless the schema is meant to be public. Installation, every flag and exit
-code, and copy-paste GitHub Actions workflows are in [`docs/cli.md`](docs/cli.md).
+unless the schema is meant to be public. Run `schemahouse-cli --help` for
+every command and flag.
 
 ## Layout
 

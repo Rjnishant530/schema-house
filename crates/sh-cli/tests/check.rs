@@ -197,12 +197,10 @@ fn a_bad_flag_exits_2_with_usage() {
 }
 
 #[test]
-fn help_names_the_documented_workflow_and_version_is_the_package_version() {
+fn help_lists_the_commands_and_version_is_the_package_version() {
     let tmp = tempfile::tempdir().unwrap();
     let r = cli_in(tmp.path(), &["--help"], &[]);
     assert_eq!(r.code, 0, "{r:?}");
-    assert!(r.stdout.contains("docs/cli.md"), "{r:?}");
-    assert!(r.stdout.contains("GitHub Actions"), "{r:?}");
     for cmd in ["check", "build", "export"] {
         assert!(r.stdout.contains(cmd), "{cmd}: {r:?}");
     }

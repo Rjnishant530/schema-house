@@ -1,6 +1,4 @@
 //! The eframe application: state owner, event loop, panels and dialogs.
-//! See `docs/work-notes/api-app.md` for the contracts between the app and
-//! the canvas, AI panel, export dialog and preference keys.
 
 pub mod actions;
 pub mod ai_consent;

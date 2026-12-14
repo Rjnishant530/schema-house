@@ -97,8 +97,8 @@ pub fn provider_status(
         Availability::Experimental {
             reason: match probe.version {
                 Some(v) => format!(
-                    "{} {v} has not passed the tool-free verification \
-                     (docs/ai-adapter-verification.md); experimental, disabled by default",
+                    "{} {v} has not passed the tool-free verification; \
+                     experimental, disabled by default",
                     provider.id()
                 ),
                 None => format!(

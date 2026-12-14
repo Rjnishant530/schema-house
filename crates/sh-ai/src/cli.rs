@@ -126,7 +126,7 @@ impl fmt::Display for Version {
 }
 
 /// A half-open range `[min, max_exclusive)` of CLI versions that passed the manual
-/// tool-free verification recorded in `docs/ai-adapter-verification.md`.
+/// tool-free verification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VersionRange {
     pub min: Version,

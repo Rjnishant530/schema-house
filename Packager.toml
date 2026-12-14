@@ -11,7 +11,7 @@
 # The release workflow (.github/workflows/release.yml) derives a CI copy of this
 # file: it drops the build hook (it builds and `lipo`s the binaries itself),
 # points `binaries-dir` at the built binary and adds signing settings only when
-# the signing secrets exist. See docs/releasing.md.
+# the signing secrets exist.
 #
 # Signing is deliberately absent here: no identity, thumbprint or sign command
 # is ever committed.

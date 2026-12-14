@@ -1,7 +1,6 @@
 //! ER canvas: the API the app calls, and its implementation.
 //!
-//! The app talks to the canvas only through this module's public API
-//! (documented in `docs/work-notes/api-app.md`):
+//! The app talks to the canvas only through this module's public API:
 //!
 //! - [`Canvas`] keeps view state (scene rect), selection, cached geometry
 //!   and interaction state between frames.

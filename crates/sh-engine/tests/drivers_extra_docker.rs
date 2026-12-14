@@ -5,7 +5,7 @@
 //! Rewrite goldens: add `SCHEMAHOUSE_UPDATE_GOLDEN=1`.
 //!
 //! Each fixture test prints a `TIMING` line (image pull, container start to
-//! readiness, apply, introspect) used for `docs/releasing.md`.
+//! readiness, apply, introspect).
 
 mod common;
 

@@ -1,6 +1,6 @@
 //! `gemini` (Gemini CLI) adapter — legacy fallback (Google is moving users to Antigravity
 //! CLI). NOT installed on the implementation machine; flags come from the official headless
-//! docs (see `docs/ai-adapter-verification.md`).
+//! docs.
 //!
 //! - `-p <static instruction>` — "appended to stdin input", so the repo data on stdin comes
 //!   first and the static instruction last.

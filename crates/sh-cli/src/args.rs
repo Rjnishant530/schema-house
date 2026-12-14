@@ -19,10 +19,8 @@ stale), 2 user or input error, 3 build failure, 4 internal or write error.
 app opens. The diagram itself is created and arranged in the app; the CLI
 keeps it current and exports it.
 
-A copy-paste GitHub Actions workflow that runs `build` and exports the
-viewer on every push to the main branch is in docs/cli.md. The viewer holds
-the full schema and its comments: do not host it publicly unless the
-schema is meant to be public.";
+The viewer holds the full schema and its comments: do not host it
+publicly unless the schema is meant to be public.";
 
 #[derive(Debug, Parser)]
 #[command(
