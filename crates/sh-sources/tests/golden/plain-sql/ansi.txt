@@ -1,0 +1,7 @@
+fixture: plain-sql/ansi
+adapter: plain-sql (Medium)
+units:
+  001_customers.sql tx e9d5b88ec92a5832b9be1bd5d8dc592986a034e2ce7ff4eca8c6974cbe7d6d84
+  002_invoices.sql tx 8cf3f9d0af0d9204a459322a150b7c6e5c818dbd6f5422cc57ea943f05f1f921
+dialect: ambiguous []
+ranked: []

@@ -1,0 +1,13 @@
+fixture: dbmate-sqlite
+adapter: dbmate (High)
+units:
+  20240301080000 20240301080000_create_authors.sql tx 21475e0fcee056d96576f94c6d4d3481ee0dbf5049e325e1e48a79e0cb30bca8
+  20240301080100 20240301080100_create_books.sql tx 0e7031c38d67df2c3386df03ab7c8ea35733aecb5be6596de10aa942ad522557
+  20240301080200 20240301080200_create_tags.sql tx 27aac1f5bf3a228f0b623694f1ba9cf3314b962b8ce22ef8608eed34f45ce738
+  20240301080300 20240301080300_create_loans.sql tx 3897750d5cf5ba33a5cde17187779cfa4294efd603d56b545ad41da557a3c3fa
+  20240301080400 20240301080400_views_and_triggers.sql tx e848a1533d3adb987257b4fd02f10162b50a659147f3f685e1f1e4e4dbd28fa1
+hints:
+  sqlite 100 url-scheme(.env)
+problems:
+dialect: sqlite (confidence 100) [sqlite=160]
+schema dump: none

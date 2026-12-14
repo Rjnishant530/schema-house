@@ -1,0 +1,14 @@
+fixture: dbmate-edge
+adapter: dbmate (High)
+units:
+  20240401100000 20240401100000_bom_and_unicode.sql tx 066b5d3c689437f3095b2cf03f2e2c1df29defd8939e501a47d02c127f8c59a8
+  20240401100100 20240401100100_external_roles.sql tx 88bc3c48d2bdac4bfd5abe201322dca65597dae89c58dfcc219e5f9aba3bb33e
+  20240401100200 20240401100200_rename_report_body.sql tx d7bed1e567401c51a69637b30d9e977b47cfcc6e5f5aa666a6f63cea117388f0
+  20240401100300 20240401100300_function_with_dollar_quotes.sql tx 5bc3a2d70624c0b7afb8015a496653613a5f15935de465f97f61b5b4096b2b09
+  20240401100400 20240401100400_concurrent_index.sql no-tx 0a02b112b96716d2a7348e86d4a233d086cdf7e794f7e2b336e1219d4d2d9a86
+  20240401100500 20240401100500_empty_migration.sql tx 72986d495ae05b9f7692e94761aa90bd674ab509d07f498268a30fc2aa4bd5b9
+hints:
+  postgresql 100 url-scheme(.env)
+problems:
+dialect: postgresql (confidence 100) [postgresql=160]
+schema dump: none

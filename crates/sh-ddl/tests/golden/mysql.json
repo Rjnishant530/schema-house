@@ -1,0 +1,172 @@
+{
+  "built_from": [],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "mysql",
+    "executed": false,
+    "introspector_version": "sh-ddl golden",
+    "source": "pasted_ddl"
+  },
+  "schema": {
+    "schemas": [
+      ""
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "INT UNSIGNED",
+            "name": "id",
+            "nullable": true
+          },
+          {
+            "data_type": "VARCHAR(255)",
+            "name": "Email",
+            "nullable": true
+          }
+        ],
+        "kind": "view",
+        "name": {
+          "name": "active_users",
+          "schema": ""
+        },
+        "view_definition": "SELECT id, `Email` FROM users WHERE status = 'active'"
+      },
+      {
+        "columns": [
+          {
+            "data_type": "BIGINT",
+            "identity": "auto_increment",
+            "name": "id",
+            "nullable": false
+          },
+          {
+            "data_type": "INT UNSIGNED",
+            "name": "user_id",
+            "nullable": false
+          },
+          {
+            "data_type": "VARCHAR(250)",
+            "name": "title",
+            "nullable": false
+          },
+          {
+            "data_type": "VARCHAR(200)",
+            "name": "slug",
+            "nullable": true
+          },
+          {
+            "data_type": "MEDIUMTEXT",
+            "name": "content",
+            "nullable": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "user_id"
+            ],
+            "name": "fk_posts_user",
+            "on_delete": "cascade",
+            "on_update": "no_action",
+            "referenced_columns": [
+              "id"
+            ],
+            "referenced_table": {
+              "name": "users",
+              "schema": ""
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "content"
+            ],
+            "method": "fulltext",
+            "name": "ft_body",
+            "unique": false
+          },
+          {
+            "columns": [
+              "slug"
+            ],
+            "name": "idx_posts_slug",
+            "unique": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "articles",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "INT UNSIGNED",
+            "identity": "auto_increment",
+            "name": "id",
+            "nullable": false
+          },
+          {
+            "comment": "login",
+            "data_type": "VARCHAR(255)",
+            "name": "Email",
+            "nullable": false
+          },
+          {
+            "data_type": "ENUM('active', 'disabled')",
+            "default": "'active'",
+            "name": "status",
+            "nullable": true
+          }
+        ],
+        "comment": "app users",
+        "indexes": [
+          {
+            "columns": [
+              "status"
+            ],
+            "name": "idx_status",
+            "unique": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "users",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "columns": [
+              "Email"
+            ],
+            "name": "users_email_uq"
+          }
+        ]
+      }
+    ],
+    "unrepresented": [
+      {
+        "kind": "trigger",
+        "name": "trg",
+        "schema": "",
+        "table": {
+          "name": "users",
+          "schema": ""
+        }
+      }
+    ]
+  }
+}

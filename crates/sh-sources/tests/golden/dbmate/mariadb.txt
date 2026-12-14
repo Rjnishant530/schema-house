@@ -1,0 +1,9 @@
+adapter: dbmate (High)
+units:
+  20240210120000 20240210120000_create_users.sql tx 7bb89524cfd9fa3fa63410849739cef1eaa140bea10d76bc013eec3f23cf4e8e
+hints:
+  mysql 100 url-scheme(.env)
+  mariadb 30 compose-image(docker-compose.yml)
+problems:
+dialect: mariadb [mariadb=180]
+schema dump: none

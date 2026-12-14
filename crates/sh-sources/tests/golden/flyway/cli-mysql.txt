@@ -1,0 +1,9 @@
+fixture: flyway-cli-mysql/sql
+adapter: flyway (High)
+units:
+  V1__customers.sql tx b813689e141bb140376df15984d4810194a5a828e2f78a1a72dab748b08f64a7
+  V1_1__products.sql tx e4c66e51c100a17e6b9109661739261a576ce36acf67b4eac62c754ccefb3281
+  V1_2__product_names.sql tx 35384951241ce5c7ca1aa8324c5f4f251e2d34a3f7a685af52db2385d9274b75
+  V1_10__orders.sql tx f94c6e2e89da3aad7be921ca25dabae92e8ec8ca11f457994de46c7f7e14337b
+dialect: mysql (confidence 100)
+ranked: [mysql=185]

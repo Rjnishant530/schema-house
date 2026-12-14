@@ -1,0 +1,6 @@
+fixture: plain-sql/markers-in-comments
+adapter: plain-sql (Medium)
+units:
+  001_notes.sql tx d89f11d9775aad060e0f3400e849e2ab8e713c79ca2c429c7e14a398c1a541b8
+dialect: ambiguous []
+ranked: []

@@ -1,0 +1,85 @@
+{
+  "built_from": [],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "sqlserver",
+    "executed": false,
+    "introspector_version": "sh-ddl golden",
+    "source": "pasted_ddl"
+  },
+  "schema": {
+    "schemas": [
+      "dbo",
+      "sales"
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "INT",
+            "identity": "by_default",
+            "name": "Id",
+            "nullable": false
+          },
+          {
+            "data_type": "NVARCHAR(100)",
+            "name": "Name",
+            "nullable": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "Clients",
+          "schema": "dbo"
+        },
+        "primary_key": {
+          "columns": [
+            "Id"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "INT",
+            "name": "Id",
+            "nullable": false
+          },
+          {
+            "data_type": "INT",
+            "name": "CustomerId",
+            "nullable": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "CustomerId"
+            ],
+            "name": "FK_Orders_Customers",
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "referenced_columns": [
+              "Id"
+            ],
+            "referenced_table": {
+              "name": "Clients",
+              "schema": "dbo"
+            }
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "Orders",
+          "schema": "sales"
+        },
+        "primary_key": {
+          "columns": [
+            "Id"
+          ],
+          "name": "PK_Orders"
+        }
+      }
+    ]
+  }
+}

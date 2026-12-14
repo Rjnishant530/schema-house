@@ -1,0 +1,306 @@
+{
+  "built_from": [],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "postgresql",
+    "executed": false,
+    "introspector_version": "sh-ddl golden",
+    "source": "pasted_ddl"
+  },
+  "schema": {
+    "composites": [
+      {
+        "fields": [
+          {
+            "data_type": "TEXT",
+            "name": "street"
+          },
+          {
+            "data_type": "VARCHAR(10)",
+            "name": "zip"
+          }
+        ],
+        "name": {
+          "name": "address",
+          "schema": "app"
+        }
+      }
+    ],
+    "enums": [
+      {
+        "name": {
+          "name": "mood",
+          "schema": "public"
+        },
+        "values": [
+          "happy",
+          "sad"
+        ]
+      }
+    ],
+    "schemas": [
+      "app",
+      "public"
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "INT",
+            "name": "id",
+            "nullable": true
+          },
+          {
+            "data_type": "TIMESTAMPTZ",
+            "name": "at",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "audit",
+          "schema": "app"
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "serial",
+            "name": "id",
+            "nullable": true
+          },
+          {
+            "data_type": "NUMERIC(10,2)",
+            "name": "amount",
+            "nullable": true
+          },
+          {
+            "data_type": "VARCHAR(255)",
+            "name": "email",
+            "nullable": true
+          }
+        ],
+        "kind": "view",
+        "name": {
+          "name": "big_orders",
+          "schema": "app"
+        },
+        "view_definition": "SELECT o.id, o.amount, u.email FROM app.orders o JOIN public.users u ON u.id = o.user_id WHERE o.amount > 100"
+      },
+      {
+        "columns": [
+          {
+            "data_type": "INTEGER",
+            "name": "order_id",
+            "nullable": false
+          },
+          {
+            "data_type": "INTEGER",
+            "name": "line",
+            "nullable": false
+          },
+          {
+            "data_type": "TEXT",
+            "name": "sku",
+            "nullable": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "order_id"
+            ],
+            "name": "order_items_order_fk",
+            "on_delete": "no_action",
+            "on_update": "restrict",
+            "referenced_columns": [
+              "id"
+            ],
+            "referenced_table": {
+              "name": "orders",
+              "schema": "app"
+            }
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "order_items",
+          "schema": "app"
+        },
+        "primary_key": {
+          "columns": [
+            "order_id",
+            "line"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "serial",
+            "name": "id",
+            "nullable": false
+          },
+          {
+            "data_type": "BIGINT",
+            "name": "user_id",
+            "nullable": false
+          },
+          {
+            "data_type": "NUMERIC(10,2)",
+            "name": "amount",
+            "nullable": false
+          },
+          {
+            "data_type": "TEXT",
+            "default": "'new'",
+            "name": "status",
+            "nullable": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "user_id"
+            ],
+            "on_delete": "cascade",
+            "on_update": "no_action",
+            "referenced_columns": [
+              "id"
+            ],
+            "referenced_table": {
+              "name": "users",
+              "schema": "public"
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "user_id",
+              "id DESC"
+            ],
+            "name": "orders_user_idx",
+            "predicate": "total > 0",
+            "unique": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "orders",
+          "schema": "app"
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "INT",
+            "name": "id",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "new_name",
+          "schema": "public"
+        }
+      },
+      {
+        "check_constraints": [
+          {
+            "expression": "email <> ''",
+            "name": "users_email_check"
+          }
+        ],
+        "columns": [
+          {
+            "data_type": "BIGINT",
+            "identity": "always",
+            "name": "id",
+            "nullable": false
+          },
+          {
+            "comment": "Login",
+            "data_type": "VARCHAR(255)",
+            "name": "email",
+            "nullable": false
+          },
+          {
+            "data_type": "TEXT",
+            "default": "'anon'",
+            "name": "displayName",
+            "nullable": true
+          },
+          {
+            "data_type": "mood",
+            "name": "mood",
+            "nullable": true
+          },
+          {
+            "data_type": "TIMESTAMPTZ",
+            "default": "now()",
+            "name": "created_at",
+            "nullable": false
+          }
+        ],
+        "comment": "People",
+        "indexes": [
+          {
+            "columns": [
+              "lower(email)"
+            ],
+            "method": "btree",
+            "name": "users_lower_email_idx",
+            "unique": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "users",
+          "schema": "public"
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ],
+          "name": "users_pkey"
+        },
+        "unique_constraints": [
+          {
+            "columns": [
+              "email"
+            ],
+            "name": "users_email_key"
+          }
+        ]
+      }
+    ],
+    "unrepresented": [
+      {
+        "detail": "()",
+        "kind": "function",
+        "name": "touch",
+        "schema": "public"
+      },
+      {
+        "kind": "sequence",
+        "name": "invoice_seq",
+        "schema": "app"
+      },
+      {
+        "kind": "trigger",
+        "name": "users_touch",
+        "schema": "public",
+        "table": {
+          "name": "users",
+          "schema": "public"
+        }
+      }
+    ]
+  }
+}

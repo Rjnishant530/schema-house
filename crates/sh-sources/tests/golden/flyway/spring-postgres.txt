@@ -1,0 +1,11 @@
+fixture: flyway-spring-postgres/src/main/resources/db/migration
+adapter: flyway (High)
+units:
+  V1__init.sql tx c723293ef677bb4b2ff2b9b0589b477c85efa84b8ca82839125405ed8ca6605f
+  V2__orders.sql tx f2ddc86b830aa05da542aefe0d272e6a23969f5a05d48afb2852fe8395328f54
+  V2_1__order_status.sql tx 27c23f71cce21329cfc3698cbfde6339779786d6c7ef94f1ce5b14ac5e85dfbc
+  V3__orders_user_index.sql no-tx 58a728b0a597f64331112dc5903eb4b8cf8ad7b193ba6a2ada276dbe17fd90a5
+  R__reporting_views.sql tx a81fc004f1a2d35dee02c9a065b1406fc10dde41089259b710a980f5ce5af7e3
+  afterMigrate.sql tx d814b7c86653b4df998c53797effbf01e90637a1f9f5fa70996891d8e2eea78b
+dialect: postgresql (confidence 40)
+ranked: [postgresql=40]

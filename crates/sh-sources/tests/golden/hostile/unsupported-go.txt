@@ -1,0 +1,3 @@
+fixture: hostile/unsupported-go
+adapter: plain-sql (Medium)
+error: Unsupported(002_backfill.go)

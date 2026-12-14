@@ -1,0 +1,12 @@
+fixture: golang-migrate-postgres/db/migrations
+adapter: golang-migrate (High)
+units:
+  1 tx 54baef1e7e7f48fea972ad07f36990ac72014cf5013e348686085381886b43ad
+  2 tx 9308e4a3593bd46bfd0a02e3d049c8264afac1c069d469d2c0a544a6739738cb
+  3 tx 5be2670156b42722161f72fcaec8e560a305605976724d20bcf98cb6e7e1bf91
+dialect: postgresql (confidence 100)
+ranked: [postgresql=190]
+hints:
+  postgresql 100 url-scheme(docker-compose.yml)
+  postgresql 30 compose-image(docker-compose.yml)
+problems:

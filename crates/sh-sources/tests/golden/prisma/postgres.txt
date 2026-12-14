@@ -1,0 +1,12 @@
+fixture: prisma-postgres/prisma/migrations
+adapter: prisma (High)
+units:
+  20261209065300_init no-tx 85ca0f9b563d7a5b94455ec3dc8d8e88ea48a16ddf48ad368813db80768dd61a
+  20261209065344_posts no-tx 90540206920e9281945551e66695baf3a410f9315b690c319396777e82ec67fa
+  20261209065430_tags no-tx 80005ad7e9f9fb0296a6825b540b9fad565e70094c1f7be3410f7f90625e5063
+  20261209065612_post_slug_and_editor_role no-tx d5a2a83bf3b0caefce148dc662d4e0d7459fb55e373f3b8bfb1b42ce8ffd5675
+dialect: postgresql (confidence 100)
+ranked: [postgresql=120]
+hints:
+  postgresql 100 driver-setting(migration_lock.toml)
+problems:

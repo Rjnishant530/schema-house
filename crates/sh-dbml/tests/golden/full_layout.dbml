@@ -1,0 +1,96 @@
+Project shop {
+  database_type: 'PostgreSQL'
+}
+
+enum billing.currency {
+  eur
+  usd
+}
+
+enum mood {
+  happy
+  "it's ok"
+}
+
+Table billing.invoice_lines [headercolor: #abc] {
+  order_id int [not null]
+  line_no int [not null]
+  sku "INT UNSIGNED" [unique] // unique constraint: lines_sku_key
+  amount "double precision"
+
+  Note: 'Invoice lines'
+
+  indexes {
+    (order_id, line_no) [pk]
+    (order_id, sku) [unique, name: 'invoice_lines_order_id_sku_idx']
+  }
+}
+
+Table orders {
+  id int [not null, increment] // identity: always
+  user_id bigint [not null]
+  total numeric(12,2) [not null, default: 0]
+
+  Note: 'Hot table'
+
+  indexes {
+    (id) [pk, name: 'orders_pkey']
+  }
+
+  checks {
+    `total >= 0` [name: 'orders_total_positive']
+  }
+}
+
+Table users [headercolor: #3498db] {
+  id bigint [pk, not null, increment]
+  email varchar(255) [not null, unique, note: '''Login; it\'s unique
+per tenant''']
+  "Display Name" "character varying"
+  status mood [default: 'happy']
+  created_at timestamptz [not null, default: `now()`]
+  score numeric(10,2) [default: 0]
+  active boolean [default: true]
+  score_x2 numeric // generated: score * 2
+  tags text[]
+
+  // note: Check with legal
+  // note: before changes
+  Note: 'People who sign in'
+
+  indexes {
+    (created_at [desc], status) [name: 'users_created_idx', type: btree]
+    `lower(email)` [unique, name: 'users_lower_email']
+    // index users_tags_idx: using gin; where active
+    tags [name: 'users_tags_idx']
+  }
+
+  checks {
+    `score >= 0`
+  }
+}
+
+Ref: billing.invoice_lines.order_id > orders.id [delete: set null]
+// Ref (target table or columns not in the diagram): billing.invoice_lines.sku > products.id
+Ref orders_user_fk: orders.user_id > users.id [delete: cascade, update: restrict]
+
+TableGroup "Billing & Money" {
+  billing.invoice_lines
+}
+
+TableGroup Core [color: #ff0000] {
+  orders
+  users
+}
+
+// area without tables: Nothing here
+
+// Not representable in DBML:
+// view big_orders
+//   column id int
+//   SELECT id
+//   FROM orders
+//   WHERE total > 1000
+// composite type address (street text, zip varchar(10))
+// trigger public.touch on users: BEFORE UPDATE
+// schema archive

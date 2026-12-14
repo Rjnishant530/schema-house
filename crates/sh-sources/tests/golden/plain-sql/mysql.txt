@@ -1,0 +1,7 @@
+fixture: plain-sql/mysql
+adapter: plain-sql (Medium)
+units:
+  1_users.sql tx 463751efc3c0b45204a690a73add97e72cebbe4b5a8b28cc823a90349da28a41
+  2_orders.sql tx a8d1005c50d9ee4bc7a187ec276c3ae17e4ca3a2cc5e9509b14212fad83a090e
+dialect: mysql (confidence 100)
+ranked: [mysql=100]

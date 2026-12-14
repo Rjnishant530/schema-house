@@ -1,0 +1,8 @@
+fixture: plain-sql/natural-sort
+adapter: plain-sql (Medium)
+units:
+  1_a.sql tx 1a135f3506e1e509e8cea5ea63e883c5e9ca149cb442c612e03e4b6201d15f23
+  2_b.sql tx d50157365e0ad6cd287929ca9e36a12e6fce96ccbc9256a9bbfad4247a7d0444
+  10_c.sql tx 539b522dc22e76f7e59233e042f9670d951b4676bab8d0e5f6a90fd44a497177
+dialect: ambiguous []
+ranked: []

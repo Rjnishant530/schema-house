@@ -1,0 +1,77 @@
+{
+  "built_from": [],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "clickhouse",
+    "executed": false,
+    "introspector_version": "sh-ddl golden",
+    "source": "pasted_ddl"
+  },
+  "schema": {
+    "schemas": [
+      ""
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "UInt64",
+            "name": "id",
+            "nullable": false
+          },
+          {
+            "data_type": "STRING",
+            "name": "name",
+            "nullable": false
+          },
+          {
+            "data_type": "Nullable(STRING)",
+            "name": "note",
+            "nullable": true
+          },
+          {
+            "data_type": "DATETIME",
+            "default": "now()",
+            "name": "ts",
+            "nullable": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "events",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "id",
+            "ts"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "STRING",
+            "name": "k",
+            "nullable": false
+          },
+          {
+            "data_type": "STRING",
+            "name": "v",
+            "nullable": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "kv",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "k"
+          ]
+        }
+      }
+    ]
+  }
+}

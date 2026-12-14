@@ -1,0 +1,7 @@
+fixture: plain-sql/conflicting
+adapter: plain-sql (Medium)
+units:
+  001_users.sql tx d53ff92ff7b307daf74becd5ef147d47e8bd34f52626183c7f93caa96e6a9834
+  002_events.sql tx f439376e2beaeff2640dbdc23c585df80bbc70251060dbc3146e65071d3e71a1
+dialect: ambiguous [postgresql, mysql]
+ranked: [postgresql=20, mysql=20]

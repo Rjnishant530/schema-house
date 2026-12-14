@@ -1,0 +1,11 @@
+adapter: dbmate (High)
+units:
+  1 1_authors.sql tx 271bc605d6aedf23b09e8ec296af6c45f98346d1c45de099010053e87fbbdba6
+  2 2_books.sql tx 5c6f57f657678c97d05ca6337fce6f1ca092085cf3aed0cfa8b60d05d4b0a293
+  3 3_tags.sql tx 1ca213e94259f4e91cecb96ee7e18aaa6002be07dc1a6b309ecf78840de3c36b
+hints:
+  sqlite 60 schema-dump(schema.sql)
+problems:
+dialect: sqlite [sqlite=60]
+schema dump: schema.sql versions [1, 2]
+freshness: Stale { missing_from_dump: ["3"], unknown_to_folder: [] }

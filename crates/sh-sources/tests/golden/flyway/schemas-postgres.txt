@@ -1,0 +1,8 @@
+fixture: flyway-schemas-postgres/sql
+adapter: flyway (High)
+units:
+  V1__users.sql tx 9657f89f576bc4d9713e37a5a8cf202b1b8b06a154dcc86959ae1dcd38773aab
+  V2__audit.sql tx f55e69b3f345148733d707851674a702ef6d22102157315bd610b228478160dc
+  R__user_names.sql tx 4e7ef74ebc8a69c8950d57f697ec61e3a2610ed161c179f455237cfc5ed9b7e2
+dialect: postgresql (confidence 100)
+ranked: [postgresql=140]

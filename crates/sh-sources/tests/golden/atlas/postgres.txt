@@ -1,0 +1,12 @@
+fixture: atlas-postgres/migrations
+adapter: atlas (High)
+units:
+  20261209172717_init.sql tx 1eccc3570308bc19db5e6d136a54ce14cf0dd818d17ad3cb5a27f48947882a5b
+  20261209173134_order_items.sql tx 199e909947ed9c7487ed7f42d125ef1ca80acd81974a10b975d91cf9769c55c0
+  20261209173136_orders_user_index.sql no-tx db3562c906ee2e31ecdb1ba77744032c56a2269030bc338ec27303408d87120e
+  20261209173200_keep_created_at.sql tx 2b8d9b42fa02d286c4153f51e4e78bc5455caf0be7a47545b84801bf28975cad
+dialect: postgresql (confidence 100)
+ranked: [postgresql=180]
+hints:
+  postgresql 100 url-scheme(atlas.hcl)
+problems:

@@ -1,0 +1,9 @@
+adapter: dbmate (High)
+units:
+  100 100.sql tx e5f7b85b8a583f99ade6223015aa4dc80f6e8f798b80390654b7b77f52b6e48f
+  20240101 20240101_a.sql no-tx deef724118e4b5e02b74ca90418f5bd8a0fd5adecb1aadb023021db573433900
+  9 9_b.sql tx 080d2b31055fb98d101a0aefee488dea5fcba7d5fa8db6f2a431aeb4ec76337b
+hints:
+problems:
+dialect: ambiguous []
+schema dump: none

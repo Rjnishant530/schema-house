@@ -1,0 +1,7 @@
+fixture: plain-sql/repo-root/db/migrations
+adapter: plain-sql (Medium)
+units:
+  001_widgets.sql tx 6fb90e77c0519137e371f68bfb91884843b0bb3bc27b38a6f8ac56148561f87b
+  002_gadgets.sql tx 9a7436f23767a0d90643140d35f2db0648eb12f0dcd3d1a8dd1d3fa9bed6fedd
+dialect: ambiguous []
+ranked: []

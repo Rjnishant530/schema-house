@@ -1,0 +1,11 @@
+fixture: drizzle-journal-postgres/drizzle
+adapter: drizzle (High)
+units:
+  0000_init tx b09595e03b8b343c4617befb1b2803c190d312aae61b508821a49e82ef81ebdd
+  0001_posts tx 80b2a9179f301540bde3cc84f19145675cb864ae00b4ac24571505ff5072d2c0
+  0002_tags_and_roles tx a5dfc895692984a7fc735c60122a45fdc0db44a64713acc491e836fc6492a4a6
+dialect: postgresql (confidence 100)
+ranked: [postgresql=120]
+hints:
+  postgresql 100 driver-setting(_journal.json)
+problems:

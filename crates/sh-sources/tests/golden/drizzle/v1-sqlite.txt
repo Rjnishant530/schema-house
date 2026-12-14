@@ -1,0 +1,10 @@
+fixture: drizzle-v1-sqlite/drizzle
+adapter: drizzle (High)
+units:
+  20261209163928_init tx 4140627fdfbaf62c66890d0550e348da575d9d692e0181e0aebc8d9ace280582
+  20261209163952_posts tx 2603124a507a65874c3ea19ba57d987e07a065a9c4d8112a02fa98010aaa0fb5
+dialect: sqlite (confidence 87)
+ranked: [sqlite=140, mysql=20]
+hints:
+  sqlite 100 driver-setting(snapshot.json)
+problems:

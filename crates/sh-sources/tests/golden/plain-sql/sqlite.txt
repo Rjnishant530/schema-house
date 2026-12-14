@@ -1,0 +1,6 @@
+fixture: plain-sql/sqlite
+adapter: plain-sql (Medium)
+units:
+  001_init.sql tx f6dfc6e27decaee01720609da5759e5ed0bcf72fb3d498c23ab18a07ec540284
+dialect: sqlite (confidence 60)
+ranked: [sqlite=60]

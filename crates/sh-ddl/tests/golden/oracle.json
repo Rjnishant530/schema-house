@@ -1,0 +1,87 @@
+{
+  "built_from": [],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "oracle",
+    "executed": false,
+    "introspector_version": "sh-ddl golden",
+    "source": "pasted_ddl"
+  },
+  "schema": {
+    "schemas": [
+      "",
+      "HR"
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "NUMBER(10)",
+            "name": "ID",
+            "nullable": false
+          },
+          {
+            "data_type": "VARCHAR2(100)",
+            "name": "NAME",
+            "nullable": false
+          },
+          {
+            "data_type": "NUMBER",
+            "name": "mixedCase",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "EMPLOYEES",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "ID"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "NUMBER",
+            "name": "ID",
+            "nullable": false
+          },
+          {
+            "data_type": "NUMBER",
+            "name": "EMP_ID",
+            "nullable": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "EMP_ID"
+            ],
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "referenced_columns": [
+              "ID"
+            ],
+            "referenced_table": {
+              "name": "EMPLOYEES",
+              "schema": ""
+            }
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "DEPTS",
+          "schema": "HR"
+        },
+        "primary_key": {
+          "columns": [
+            "ID"
+          ]
+        }
+      }
+    ]
+  }
+}

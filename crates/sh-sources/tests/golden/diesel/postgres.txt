@@ -1,0 +1,12 @@
+fixture: diesel-postgres/migrations
+adapter: diesel (High)
+units:
+  00000000000000_diesel_initial_setup tx bf8db785c8ba37ecf0f53888cc54e39886c3de06327a7ae33fd7670e69c2484b
+  2026-12-09-174411-0000_create_users tx ff72e110f489b67ec9cbe28ea5a3f242f7482de49572ce5976fbe0320bd3bb67
+  2026-12-09-174412-0000_create_posts tx ac127a1369366eb6989bdfb320cd0c48b17a4310f8c5feceb96824e63fc978fd
+  2026-12-09-174413-0000_posts_title_index no-tx a6106f0179a93a8930fe00377eeb96558035456fbc48119270ee5c06b76fe9e9
+dialect: postgresql (confidence 60)
+ranked: [postgresql=60]
+context files:
+  fixtures/diesel-postgres/diesel.toml
+  fixtures/diesel-postgres/migrations/2026-12-09-174413-0000_posts_title_index/metadata.toml

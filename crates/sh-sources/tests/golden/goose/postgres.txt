@@ -1,0 +1,16 @@
+fixture: goose-postgres/db/migrations
+adapter: goose (High)
+units:
+  20240101120000 tx ff227cf58c02576a83eb31f1191d3704f48d2c045d1a43d80ef0c91b6eb11f33
+  20240101120100 tx 3459e72c922c84424101385c4995083375a3bdc3838a500c5e92598e5b788ebc
+  20240101120200 no-tx 25a37bb06d5be9d359bb318379773171fefc44966218f11f6ebbddb66482222a
+  20240101120300 tx 4f0e34f5c843555b129d691573ca0bfd6f22bff4d986c67562ab0d8bd1128698
+dialect: postgresql (confidence 100)
+ranked: [postgresql=280]
+envsub:
+  20240101120300
+needs values: []
+hints:
+  postgresql 100 driver-setting(.env)
+  postgresql 100 url-scheme(.env)
+problems:

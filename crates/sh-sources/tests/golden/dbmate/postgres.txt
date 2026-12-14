@@ -1,0 +1,12 @@
+adapter: dbmate (High)
+units:
+  20240105090000 20240105090000_create_users.sql tx e7bc5efcef14aba8b7c3ceb72cdbbafda1ae4eddbd48c6ed8b601c9288a492df
+  20240105090100 20240105090100_create_orders.sql tx 5cf99a7eeef7da2c2be9e90d96817a448ffae376c4d5ffc2688aa6cf21f12333
+  20240105090200 20240105090200_index_concurrently.sql no-tx 87d73fdb4893729639556de971ae259106280fedb0a1c51282428bcf2d5dedcb
+hints:
+  postgresql 100 url-scheme(.env)
+  postgresql 60 schema-dump(schema.sql)
+problems:
+dialect: postgresql [postgresql=200]
+schema dump: schema.sql versions [20240105090000, 20240105090100]
+freshness: Stale { missing_from_dump: ["20240105090200"], unknown_to_folder: [] }

@@ -1,0 +1,11 @@
+fixture: sqlx-sqlite/migrations
+adapter: golang-migrate (High)
+units:
+  20240101120000 tx 68c8c1e18bb1aa001fd83783d3861f29bc3881158edf7fe90751178f7aa1d5a5
+  20240101120100 tx 1b5780593ffc23c588dc3b565a61f449a899b07d8e254e117e48aaffe5fc9248
+  20240101120200 no-tx d8c175de5b083e813cac93521bbbb484c75d090d9de5e8cf425bdceb00f82544
+dialect: sqlite (confidence 100)
+ranked: [sqlite=100]
+hints:
+  sqlite 100 url-scheme(.env)
+problems:

@@ -1,0 +1,8 @@
+fixture: plain-sql/postgres
+adapter: plain-sql (Medium)
+units:
+  001_create_users.sql tx f42e58b8f63b579e6bc209422379d89d2f7d01372270a2228001778c231b8237
+  002_create_orders.sql tx d8d3541462a8e8c909cd7f2f486f17a409a5046f95fa43e7ebb15de1afad108f
+  010_touch_trigger.sql tx db5dd4de31c02ccb9f6b9513eba4f87d5efd14125e8d5ba6eedf51864be3c01b
+dialect: postgresql (confidence 100)
+ranked: [postgresql=100]

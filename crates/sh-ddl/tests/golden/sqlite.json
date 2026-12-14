@@ -1,0 +1,154 @@
+{
+  "built_from": [],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "sqlite",
+    "executed": false,
+    "introspector_version": "sh-ddl golden",
+    "source": "pasted_ddl"
+  },
+  "schema": {
+    "schemas": [
+      ""
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "INTEGER",
+            "identity": "auto_increment",
+            "name": "id",
+            "nullable": true
+          },
+          {
+            "data_type": "TEXT",
+            "name": "name",
+            "nullable": false
+          },
+          {
+            "data_type": "TEXT",
+            "name": "email",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "authors",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "TEXT",
+            "name": "title",
+            "nullable": true
+          },
+          {
+            "data_type": "TEXT",
+            "name": "author",
+            "nullable": true
+          }
+        ],
+        "kind": "view",
+        "name": {
+          "name": "book_titles",
+          "schema": ""
+        },
+        "view_definition": "SELECT b.title, a.name AS author FROM books b JOIN authors a ON a.id = b.author_id"
+      },
+      {
+        "check_constraints": [
+          {
+            "expression": "\"Year\" > 0"
+          }
+        ],
+        "columns": [
+          {
+            "data_type": "INTEGER",
+            "name": "id",
+            "nullable": true
+          },
+          {
+            "data_type": "INTEGER",
+            "name": "author_id",
+            "nullable": true
+          },
+          {
+            "data_type": "TEXT",
+            "name": "title",
+            "nullable": false
+          },
+          {
+            "data_type": "INTEGER",
+            "name": "Year",
+            "nullable": true
+          },
+          {
+            "data_type": "TEXT",
+            "name": "isbn",
+            "nullable": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "author_id"
+            ],
+            "on_delete": "set_null",
+            "on_update": "no_action",
+            "referenced_columns": [
+              "id"
+            ],
+            "referenced_table": {
+              "name": "authors",
+              "schema": ""
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "author_id"
+            ],
+            "name": "books_author",
+            "unique": false
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "books",
+          "schema": ""
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "columns": [
+              "title"
+            ]
+          }
+        ]
+      }
+    ],
+    "unrepresented": [
+      {
+        "kind": "trigger",
+        "name": "books_ai",
+        "schema": "",
+        "table": {
+          "name": "books",
+          "schema": ""
+        }
+      }
+    ]
+  }
+}
