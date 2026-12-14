@@ -1,0 +1,23 @@
+[package]
+name = "sh-project"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+notify = "9.0"
+notify-debouncer-full = "0.8"
+serde = { version = "1.0.229", features = ["derive"] }
+sh-dbml = { version = "0.1.0", path = "../sh-dbml" }
+sh-ddl = { version = "0.1.0", path = "../sh-ddl" }
+sh-engine = { version = "0.1.0", path = "../sh-engine" }
+sh-model = { version = "0.1.0", path = "../sh-model" }
+sh-sources = { version = "0.1.0", path = "../sh-sources" }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54", features = ["full"] }
+toml = "1"
+tracing = "0.1.44"
+
+[dev-dependencies]
+serde_json = "1.0.154"
+uuid = { version = "1.29.3", features = ["v4"] }

@@ -1,0 +1,210 @@
+{
+  "schemas": [
+    "public",
+    "reporting"
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "public",
+        "name": "events"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "payload",
+          "data_type": "jsonb",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "events_payload_idx",
+          "columns": [
+            "payload"
+          ],
+          "unique": false,
+          "method": "inverted"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "orders"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint",
+          "nullable": false,
+          "identity": "by_default"
+        },
+        {
+          "name": "user_id",
+          "data_type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "data_type": "order_status",
+          "nullable": false,
+          "default": "'pending'::public.order_status"
+        },
+        {
+          "name": "total",
+          "data_type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "placed_at",
+          "data_type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "orders_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "orders_user_fk",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_table": {
+            "schema": "public",
+            "name": "users"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "orders_total_check",
+          "expression": "(total >= 0)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "orders_pending_idx",
+          "columns": [
+            "placed_at"
+          ],
+          "unique": false,
+          "method": "prefix",
+          "predicate": "status = 'pending'::public.order_status"
+        },
+        {
+          "name": "orders_user_placed_idx",
+          "columns": [
+            "user_id",
+            "placed_at DESC"
+          ],
+          "unique": false,
+          "method": "prefix"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "users"
+      },
+      "kind": "table",
+      "comment": "Registered accounts.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "email",
+          "data_type": "text",
+          "nullable": false,
+          "comment": "Login address."
+        },
+        {
+          "name": "display_name",
+          "data_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "users_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "users_email_key",
+          "columns": [
+            "email"
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "reporting",
+        "name": "order_totals"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "user_id",
+          "data_type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "total",
+          "data_type": "numeric",
+          "nullable": true
+        }
+      ],
+      "view_definition": "SELECT user_id, sum(total) AS total FROM schemahouse.public.orders GROUP BY user_id"
+    }
+  ],
+  "enums": [
+    {
+      "name": {
+        "schema": "public",
+        "name": "order_status"
+      },
+      "values": [
+        "pending",
+        "paid",
+        "shipped"
+      ]
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "sequence",
+      "schema": "public",
+      "name": "invoice_numbers"
+    }
+  ]
+}

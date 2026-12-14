@@ -1,0 +1,188 @@
+{
+  "schemas": [
+    "dbo",
+    "sales"
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "dbo",
+        "name": "users"
+      },
+      "kind": "table",
+      "comment": "Registered accounts.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "int",
+          "nullable": false,
+          "identity": "always"
+        },
+        {
+          "name": "email",
+          "data_type": "nvarchar(320)",
+          "nullable": false,
+          "comment": "Login address."
+        },
+        {
+          "name": "display_name",
+          "data_type": "nvarchar(100)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "data_type": "datetime2(3)",
+          "nullable": false,
+          "default": "(sysutcdatetime())"
+        }
+      ],
+      "primary_key": {
+        "name": "PK_users",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "UQ_users_email",
+          "columns": [
+            "email"
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "order_totals"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "user_id",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "data_type": "decimal(38,2)",
+          "nullable": true
+        }
+      ],
+      "view_definition": "-- CREATE VIEW and CREATE PROCEDURE must each start a batch.\nCREATE VIEW sales.order_totals AS\nSELECT user_id, SUM(total) AS total\nFROM sales.orders\nGROUP BY user_id;"
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "orders"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint",
+          "nullable": false,
+          "identity": "always"
+        },
+        {
+          "name": "user_id",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "data_type": "decimal(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "data_type": "decimal(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "line_total",
+          "data_type": "decimal(23,2)",
+          "nullable": true,
+          "generated": "([quantity]*[unit_price])"
+        },
+        {
+          "name": "placed_at",
+          "data_type": "datetime2(7)",
+          "nullable": false
+        },
+        {
+          "name": "note",
+          "data_type": "varchar(max)",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "FK_orders_users",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_table": {
+            "schema": "dbo",
+            "name": "users"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "CK_orders_total",
+          "expression": "([total]>=(0))"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IX_orders_big",
+          "columns": [
+            "total"
+          ],
+          "unique": false,
+          "method": "NONCLUSTERED",
+          "predicate": "([total]>(1000))"
+        },
+        {
+          "name": "IX_orders_user_placed",
+          "columns": [
+            "user_id",
+            "placed_at DESC"
+          ],
+          "unique": false,
+          "method": "NONCLUSTERED"
+        }
+      ]
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "procedure",
+      "schema": "sales",
+      "name": "touch_order",
+      "detail": "SQL_STORED_PROCEDURE"
+    },
+    {
+      "kind": "sequence",
+      "schema": "sales",
+      "name": "invoice_numbers",
+      "detail": "bigint"
+    }
+  ]
+}

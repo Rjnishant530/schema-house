@@ -1,0 +1,169 @@
+{
+  "schemas": [
+    "archive",
+    "public"
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "archive",
+        "name": "events"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "happened_at",
+          "data_type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "events_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "café"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "naïve name",
+          "data_type": "text",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "café_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "events"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "archived_id",
+          "data_type": "integer",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "events_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "events_archived_id_fkey",
+          "columns": [
+            "archived_id"
+          ],
+          "referenced_table": {
+            "schema": "archive",
+            "name": "events"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "no_action",
+          "on_update": "no_action"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "reports"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "content",
+          "data_type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "reports_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "reports_created_at_idx",
+          "columns": [
+            "created_at"
+          ],
+          "unique": false,
+          "method": "btree"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "weird.name"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "weird.name_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "function",
+      "schema": "public",
+      "name": "archive_event",
+      "detail": "(p_id integer)"
+    }
+  ]
+}

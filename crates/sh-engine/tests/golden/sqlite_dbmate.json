@@ -1,0 +1,376 @@
+{
+  "schemas": [
+    ""
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "",
+        "name": "authors"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INTEGER",
+          "nullable": false,
+          "identity": "auto_increment"
+        },
+        {
+          "name": "name",
+          "data_type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "data_type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "born_year",
+          "data_type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "data_type": "TEXT",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "check_constraints": [
+        {
+          "expression": "born_year > 1000"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "book_tags"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "book_id",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "tag",
+          "data_type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "book_id",
+          "tag"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "columns": [
+            "book_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "books"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        },
+        {
+          "columns": [
+            "tag"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "tags"
+          },
+          "referenced_columns": [
+            "name"
+          ],
+          "on_delete": "no_action",
+          "on_update": "cascade"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "books"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "author_id",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "data_type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "isbn",
+          "data_type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "price_cents",
+          "data_type": "INTEGER",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "price_dollars",
+          "data_type": "REAL",
+          "nullable": true,
+          "generated": "price_cents / 100.0"
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "columns": [
+            "author_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "authors"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "books_isbn_unique",
+          "columns": [
+            "isbn"
+          ]
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "books_price_check",
+          "expression": "price_cents >= 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "books_author_idx",
+          "columns": [
+            "author_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "books_title_lower_idx",
+          "columns": [
+            "lower(title)"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "editions"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "book_id",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "edition_no",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "published_on",
+          "data_type": "TEXT",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "book_id",
+          "edition_no"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "columns": [
+            "book_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "books"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "no_action",
+          "on_update": "no_action"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "loans"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "book_id",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "edition_no",
+          "data_type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "borrower",
+          "data_type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "returned_at",
+          "data_type": "TEXT",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "columns": [
+            "book_id",
+            "edition_no"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "editions"
+          },
+          "referenced_columns": [
+            "book_id",
+            "edition_no"
+          ],
+          "on_delete": "restrict",
+          "on_update": "no_action"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "loans_open_idx",
+          "columns": [
+            "borrower"
+          ],
+          "unique": false,
+          "predicate": "returned_at IS NULL"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "open_loans"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "title",
+          "data_type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "borrower",
+          "data_type": "TEXT",
+          "nullable": true
+        }
+      ],
+      "view_definition": "SELECT l.id, b.title, l.borrower\nFROM loans l JOIN books b ON b.id = l.book_id\nWHERE l.returned_at IS NULL"
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "tags"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "name",
+          "data_type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "name"
+        ]
+      }
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "trigger",
+      "schema": "",
+      "name": "books_no_negative_price",
+      "table": {
+        "schema": "",
+        "name": "books"
+      },
+      "detail": "BEFORE UPDATE"
+    }
+  ]
+}

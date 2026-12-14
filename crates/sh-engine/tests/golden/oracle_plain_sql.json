@@ -1,0 +1,178 @@
+{
+  "schemas": [
+    "SCHEMAHOUSE"
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "SCHEMAHOUSE",
+        "name": "CUSTOMERS"
+      },
+      "kind": "table",
+      "comment": "Registered accounts.",
+      "columns": [
+        {
+          "name": "ID",
+          "data_type": "NUMBER",
+          "nullable": false,
+          "identity": "always"
+        },
+        {
+          "name": "EMAIL",
+          "data_type": "VARCHAR2(320 CHAR)",
+          "nullable": false,
+          "comment": "Login address & contact."
+        },
+        {
+          "name": "DISPLAY_NAME",
+          "data_type": "VARCHAR2(100)",
+          "nullable": true
+        },
+        {
+          "name": "CREATED_AT",
+          "data_type": "TIMESTAMP(6)",
+          "nullable": false,
+          "default": "SYSTIMESTAMP"
+        }
+      ],
+      "primary_key": {
+        "name": "CUSTOMERS_PK",
+        "columns": [
+          "ID"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "CUSTOMERS_EMAIL_UQ",
+          "columns": [
+            "EMAIL"
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "SCHEMAHOUSE",
+        "name": "ORDERS"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ID",
+          "data_type": "NUMBER(19)",
+          "nullable": false,
+          "identity": "by_default"
+        },
+        {
+          "name": "CUSTOMER_ID",
+          "data_type": "NUMBER",
+          "nullable": false
+        },
+        {
+          "name": "TOTAL",
+          "data_type": "NUMBER(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "QUANTITY",
+          "data_type": "NUMBER(10)",
+          "nullable": false
+        },
+        {
+          "name": "UNIT_PRICE",
+          "data_type": "NUMBER(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "LINE_TOTAL",
+          "data_type": "NUMBER",
+          "nullable": true,
+          "generated": "\"QUANTITY\"*\"UNIT_PRICE\""
+        },
+        {
+          "name": "PLACED_AT",
+          "data_type": "DATE",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "ID"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "ORDERS_CUSTOMER_FK",
+          "columns": [
+            "CUSTOMER_ID"
+          ],
+          "referenced_table": {
+            "schema": "SCHEMAHOUSE",
+            "name": "CUSTOMERS"
+          },
+          "referenced_columns": [
+            "ID"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        }
+      ],
+      "check_constraints": [
+        {
+          "expression": "total >= 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ORDERS_CUSTOMER_PLACED_IDX",
+          "columns": [
+            "CUSTOMER_ID",
+            "PLACED_AT DESC"
+          ],
+          "unique": false,
+          "method": "FUNCTION-BASED NORMAL"
+        },
+        {
+          "name": "ORDERS_YEAR_IDX",
+          "columns": [
+            "TO_CHAR(\"PLACED_AT\",'YYYY')"
+          ],
+          "unique": false,
+          "method": "FUNCTION-BASED NORMAL"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "SCHEMAHOUSE",
+        "name": "ORDER_TOTALS"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "CUSTOMER_ID",
+          "data_type": "NUMBER",
+          "nullable": false
+        },
+        {
+          "name": "TOTAL",
+          "data_type": "NUMBER",
+          "nullable": true
+        }
+      ],
+      "view_definition": "SELECT customer_id, SUM(total) AS total\nFROM orders\nGROUP BY customer_id"
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "procedure",
+      "schema": "SCHEMAHOUSE",
+      "name": "TOUCH_ORDER"
+    },
+    {
+      "kind": "sequence",
+      "schema": "SCHEMAHOUSE",
+      "name": "INVOICE_NUMBERS"
+    }
+  ]
+}

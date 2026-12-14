@@ -1,0 +1,216 @@
+{
+  "schemas": [
+    ""
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "",
+        "name": "daily_counts"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "day",
+          "data_type": "Date",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "data_type": "String",
+          "nullable": false
+        },
+        {
+          "name": "n",
+          "data_type": "UInt64",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "day",
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "daily_counts_mv"
+      },
+      "kind": "materialized_view",
+      "columns": [
+        {
+          "name": "day",
+          "data_type": "Date",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "data_type": "LowCardinality(String)",
+          "nullable": false
+        },
+        {
+          "name": "n",
+          "data_type": "UInt64",
+          "nullable": false
+        }
+      ],
+      "view_definition": "SELECT toDate(ts) AS day, kind, count() AS n FROM schemahouse.events GROUP BY day, kind"
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "events"
+      },
+      "kind": "table",
+      "comment": "Raw click stream",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "UInt64",
+          "nullable": false,
+          "comment": "Event id"
+        },
+        {
+          "name": "ts",
+          "data_type": "DateTime64(3)",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "data_type": "Nullable(UInt64)",
+          "nullable": true
+        },
+        {
+          "name": "kind",
+          "data_type": "LowCardinality(String)",
+          "nullable": false,
+          "default": "'click'"
+        },
+        {
+          "name": "day",
+          "data_type": "Date",
+          "nullable": false,
+          "generated": "toDate(ts)"
+        },
+        {
+          "name": "payload",
+          "data_type": "String",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id",
+          "ts"
+        ]
+      },
+      "check_constraints": [
+        {
+          "name": "id_positive",
+          "expression": "id > 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "kind_idx",
+          "columns": [
+            "kind"
+          ],
+          "unique": false,
+          "method": "set(100)"
+        },
+        {
+          "name": "ts_idx",
+          "columns": [
+            "ts"
+          ],
+          "unique": false,
+          "method": "minmax"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "recent_events"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "UInt64",
+          "nullable": false
+        },
+        {
+          "name": "ts",
+          "data_type": "DateTime64(3)",
+          "nullable": false
+        }
+      ],
+      "view_definition": "SELECT id, ts FROM schemahouse.events WHERE ts > (now() - toIntervalDay(1))"
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "users"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "UInt64",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "data_type": "String",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "data_type": "DateTime",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      }
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "engine",
+      "schema": "",
+      "name": "MergeTree",
+      "table": {
+        "schema": "",
+        "name": "events"
+      },
+      "detail": "MergeTree ORDER BY (id, ts) SETTINGS index_granularity = 8192"
+    },
+    {
+      "kind": "engine",
+      "schema": "",
+      "name": "ReplacingMergeTree",
+      "table": {
+        "schema": "",
+        "name": "users"
+      },
+      "detail": "ReplacingMergeTree(updated_at) ORDER BY id SETTINGS index_granularity = 8192"
+    },
+    {
+      "kind": "engine",
+      "schema": "",
+      "name": "SummingMergeTree",
+      "table": {
+        "schema": "",
+        "name": "daily_counts"
+      },
+      "detail": "SummingMergeTree ORDER BY (day, kind) SETTINGS index_granularity = 8192"
+    }
+  ]
+}

@@ -1,0 +1,477 @@
+{
+  "schemas": [
+    ""
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "",
+        "name": "active_products"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "int",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "sku",
+          "data_type": "char(12)",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "data_type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "price_cents",
+          "data_type": "int",
+          "nullable": false
+        }
+      ],
+      "view_definition": "select `schemahouse`.`products`.`id` AS `id`,`schemahouse`.`products`.`sku` AS `sku`,`schemahouse`.`products`.`name` AS `name`,`schemahouse`.`products`.`price_cents` AS `price_cents` from `schemahouse`.`products` where (`schemahouse`.`products`.`status` = 'active')"
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "categories"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "int",
+          "nullable": false,
+          "identity": "auto_increment"
+        },
+        {
+          "name": "parent_id",
+          "data_type": "int",
+          "nullable": true
+        },
+        {
+          "name": "name",
+          "data_type": "varchar(80)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "categories_parent_fk",
+          "columns": [
+            "parent_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "categories"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "set_null",
+          "on_update": "no_action"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "categories_parent_fk",
+          "columns": [
+            "parent_id"
+          ],
+          "unique": false,
+          "method": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "order_items"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "order_id",
+          "data_type": "bigint unsigned",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "unit_cents",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "total_cents",
+          "data_type": "int",
+          "nullable": true,
+          "generated": "(`quantity` * `unit_cents`)"
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "order_id",
+          "line_no"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "order_items_order_fk",
+          "columns": [
+            "order_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "orders"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        },
+        {
+          "name": "order_items_product_fk",
+          "columns": [
+            "product_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "products"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "no_action",
+          "on_update": "no_action"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "order_items_product_fk",
+          "columns": [
+            "product_id"
+          ],
+          "unique": false,
+          "method": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "orders"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint unsigned",
+          "nullable": false,
+          "identity": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "data_type": "bigint unsigned",
+          "nullable": false
+        },
+        {
+          "name": "placed_at",
+          "data_type": "datetime",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "orders_user_fk",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "users"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "no_action",
+          "on_update": "no_action"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "orders_user_placed_idx",
+          "columns": [
+            "user_id",
+            "placed_at"
+          ],
+          "unique": false,
+          "method": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "products"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "int",
+          "nullable": false,
+          "identity": "auto_increment"
+        },
+        {
+          "name": "category_id",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "sku",
+          "data_type": "char(12)",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "data_type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "data_type": "enum('draft','active','retired')",
+          "nullable": false,
+          "default": "draft"
+        },
+        {
+          "name": "price_cents",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "data_type": "datetime",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "products_category_fk",
+          "columns": [
+            "category_id"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "categories"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "restrict",
+          "on_update": "cascade"
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "products_sku_unique",
+          "columns": [
+            "sku"
+          ]
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "products_price_check",
+          "expression": "(`price_cents` >= 0)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "products_category_fk",
+          "columns": [
+            "category_id"
+          ],
+          "unique": false,
+          "method": "BTREE"
+        },
+        {
+          "name": "products_name_fulltext",
+          "columns": [
+            "name"
+          ],
+          "unique": false,
+          "method": "FULLTEXT"
+        },
+        {
+          "name": "products_name_prefix_idx",
+          "columns": [
+            "name(40)"
+          ],
+          "unique": false,
+          "method": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "shipments"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "int",
+          "nullable": false,
+          "identity": "auto_increment"
+        },
+        {
+          "name": "order_id",
+          "data_type": "bigint unsigned",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "data_type": "int",
+          "nullable": false
+        },
+        {
+          "name": "carrier",
+          "data_type": "varchar(40)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "shipments_item_fk",
+          "columns": [
+            "order_id",
+            "line_no"
+          ],
+          "referenced_table": {
+            "schema": "",
+            "name": "order_items"
+          },
+          "referenced_columns": [
+            "order_id",
+            "line_no"
+          ],
+          "on_delete": "cascade",
+          "on_update": "restrict"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "shipments_item_fk",
+          "columns": [
+            "order_id",
+            "line_no"
+          ],
+          "unique": false,
+          "method": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "",
+        "name": "users"
+      },
+      "kind": "table",
+      "comment": "Registered accounts",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint unsigned",
+          "nullable": false,
+          "identity": "auto_increment"
+        },
+        {
+          "name": "email",
+          "data_type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "data_type": "varchar(100)",
+          "nullable": true,
+          "comment": "Shown publicly.\nMay contain emoji."
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "primary_key": {
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "users_email_unique",
+          "columns": [
+            "email"
+          ]
+        }
+      ]
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "procedure",
+      "schema": "",
+      "name": "archive_retired_products"
+    },
+    {
+      "kind": "trigger",
+      "schema": "",
+      "name": "products_touch_updated_at",
+      "table": {
+        "schema": "",
+        "name": "products"
+      },
+      "detail": "BEFORE UPDATE"
+    }
+  ]
+}

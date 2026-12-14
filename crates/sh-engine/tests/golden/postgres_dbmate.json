@@ -1,0 +1,472 @@
+{
+  "schemas": [
+    "public",
+    "sales"
+  ],
+  "tables": [
+    {
+      "name": {
+        "schema": "public",
+        "name": "AuditLog"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "Id",
+          "data_type": "bigint",
+          "nullable": false,
+          "default": "nextval('\"AuditLog_Id_seq\"'::regclass)"
+        },
+        {
+          "name": "UserId",
+          "data_type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "Action",
+          "data_type": "text",
+          "nullable": false
+        },
+        {
+          "name": "Payload",
+          "data_type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "LoggedAt",
+          "data_type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "AuditLog_pkey",
+        "columns": [
+          "Id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "AuditLog_UserId_fkey",
+          "columns": [
+            "UserId"
+          ],
+          "referenced_table": {
+            "schema": "public",
+            "name": "users"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "set_null",
+          "on_update": "no_action"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "AuditLog_UserId_idx",
+          "columns": [
+            "UserId",
+            "LoggedAt DESC"
+          ],
+          "unique": false,
+          "method": "btree"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "public",
+        "name": "users"
+      },
+      "kind": "table",
+      "comment": "Registered accounts.\nOne row per person.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint",
+          "nullable": false,
+          "identity": "always"
+        },
+        {
+          "name": "email",
+          "data_type": "text",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "data_type": "character varying(80)",
+          "nullable": true,
+          "comment": "Shown publicly; may be empty."
+        },
+        {
+          "name": "is_admin",
+          "data_type": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "users_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "users_email_key",
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "users_email_check",
+          "expression": "(POSITION(('@'::text) IN (email)) > 1)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "users_email_lower_idx",
+          "columns": [
+            "lower(email)"
+          ],
+          "unique": true,
+          "method": "btree"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "daily_revenue"
+      },
+      "kind": "materialized_view",
+      "columns": [
+        {
+          "name": "day",
+          "data_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "revenue",
+          "data_type": "numeric",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "daily_revenue_day_idx",
+          "columns": [
+            "day"
+          ],
+          "unique": true,
+          "method": "btree"
+        }
+      ],
+      "view_definition": "SELECT date_trunc('day'::text, placed_at) AS day,\n    sum(total) AS revenue\n   FROM sales.orders\n  WHERE status <> 'cancelled'::order_status\n  GROUP BY (date_trunc('day'::text, placed_at));"
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "order_items"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "order_id",
+          "data_type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "product_sku",
+          "data_type": "character varying(32)",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "data_type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "line_total",
+          "data_type": "numeric(12,2)",
+          "nullable": true,
+          "generated": "((quantity)::numeric * unit_price)",
+          "comment": "quantity * unit_price, kept by the database"
+        }
+      ],
+      "primary_key": {
+        "name": "order_items_pkey",
+        "columns": [
+          "order_id",
+          "line_no"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "order_items_order_id_fkey",
+          "columns": [
+            "order_id"
+          ],
+          "referenced_table": {
+            "schema": "sales",
+            "name": "orders"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "cascade",
+          "on_update": "no_action"
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "order_items_quantity_check",
+          "expression": "(quantity > 0)"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "order_totals"
+      },
+      "kind": "view",
+      "columns": [
+        {
+          "name": "order_id",
+          "data_type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "user_id",
+          "data_type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "total",
+          "data_type": "numeric",
+          "nullable": true
+        }
+      ],
+      "view_definition": "SELECT o.id AS order_id,\n    o.user_id,\n    sum(i.line_total) AS total\n   FROM sales.orders o\n     JOIN sales.order_items i ON i.order_id = o.id\n  GROUP BY o.id, o.user_id;"
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "orders"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint",
+          "nullable": false,
+          "identity": "by_default"
+        },
+        {
+          "name": "user_id",
+          "data_type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "data_type": "order_status",
+          "nullable": false,
+          "default": "'pending'::order_status"
+        },
+        {
+          "name": "total",
+          "data_type": "numeric(12,2)",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "placed_at",
+          "data_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "data_type": "text[]",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "orders_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "orders_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_table": {
+            "schema": "public",
+            "name": "users"
+          },
+          "referenced_columns": [
+            "id"
+          ],
+          "on_delete": "no_action",
+          "on_update": "no_action"
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "orders_total_check",
+          "expression": "(total >= (0)::numeric)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "orders_placed_at_idx",
+          "columns": [
+            "placed_at"
+          ],
+          "unique": false,
+          "method": "btree"
+        }
+      ]
+    },
+    {
+      "name": {
+        "schema": "sales",
+        "name": "shipments"
+      },
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "nullable": false,
+          "default": "nextval('sales.shipments_id_seq'::regclass)"
+        },
+        {
+          "name": "order_id",
+          "data_type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "data_type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "carrier",
+          "data_type": "text",
+          "nullable": false
+        },
+        {
+          "name": "shipped_at",
+          "data_type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "delivered_at",
+          "data_type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "shipments_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "shipments_item_fkey",
+          "columns": [
+            "order_id",
+            "line_no"
+          ],
+          "referenced_table": {
+            "schema": "sales",
+            "name": "order_items"
+          },
+          "referenced_columns": [
+            "order_id",
+            "line_no"
+          ],
+          "on_delete": "cascade",
+          "on_update": "restrict"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "shipments_carrier_hash_idx",
+          "columns": [
+            "carrier"
+          ],
+          "unique": false,
+          "method": "hash"
+        },
+        {
+          "name": "shipments_pending_idx",
+          "columns": [
+            "shipped_at"
+          ],
+          "unique": false,
+          "method": "btree",
+          "predicate": "delivered_at IS NULL"
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": {
+        "schema": "public",
+        "name": "order_status"
+      },
+      "values": [
+        "pending",
+        "paid",
+        "shipped",
+        "cancelled"
+      ]
+    }
+  ],
+  "unrepresented": [
+    {
+      "kind": "function",
+      "schema": "public",
+      "name": "set_display_name",
+      "detail": "()"
+    },
+    {
+      "kind": "trigger",
+      "schema": "public",
+      "name": "users_set_display_name",
+      "table": {
+        "schema": "public",
+        "name": "users"
+      },
+      "detail": "CREATE TRIGGER users_set_display_name BEFORE INSERT ON users FOR EACH ROW EXECUTE FUNCTION set_display_name()"
+    }
+  ]
+}
