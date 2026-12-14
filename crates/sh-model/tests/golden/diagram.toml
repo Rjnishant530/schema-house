@@ -1,0 +1,79 @@
+format_version = 1
+
+[source]
+adapter = "dbmate"
+dialect = "postgresql"
+image = "postgres:17@sha256:0123abcd"
+
+[schemas."audit"]
+hidden = true
+
+[schemas."public"]
+hidden = false
+
+[tables."audit"."log"]
+x = 900
+y = 900
+collapsed = false
+
+[tables."public"."Users"]
+x = 10
+y = 600
+collapsed = false
+
+[tables."public"."a.b"]
+x = -300
+y = 0
+collapsed = false
+hidden = true
+
+[tables."public"."accounts"]
+x = 120
+y = 40
+collapsed = false
+color = "#4f7"
+area = "billing"
+note = "Owns invoices"
+
+[tables."public"."orders"]
+x = 480
+y = -40
+collapsed = true
+color = "#112233"
+area = "billing"
+
+[tables."public"."users"]
+x = 400
+y = 600
+collapsed = false
+
+[areas."billing"]
+x = 100
+y = 0
+w = 800
+h = 400
+label = "Billing \"core\""
+color = "#ffcc0080"
+
+[notes."n1"]
+x = 50
+y = 450
+w = 240
+h = 120
+tables = [{ schema = "public", name = "accounts" }, { schema = "public", name = "orders" }]
+text = """
+# Orders
+
+Title
+\u003D======
+Paid orders are \"final\".\\n
+\ttabbed line
+"""
+
+[notes."n2"]
+x = 0
+y = 0
+w = 100
+h = 50
+color = "#abc"
+text = "one line"

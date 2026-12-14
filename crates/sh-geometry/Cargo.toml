@@ -1,0 +1,10 @@
+[package]
+name = "sh-geometry"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sh-model = { version = "0.1.0", path = "../sh-model" }
+
+[dev-dependencies]
+proptest = "1.12.0"

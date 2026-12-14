@@ -1,0 +1,276 @@
+{
+  "built_from": [
+    {
+      "fingerprint": "c9fdfdd308f6532a18f0e004aecde96d0fe2862915fa90a14a7e6306a670c3a3",
+      "unit_id": "20240101000000"
+    },
+    {
+      "fingerprint": "7f375719e2208a3cf2c4ddb0b05def9f91c08a85c3e6ff16aa0db14e2aa916a6",
+      "unit_id": "20240102000000"
+    }
+  ],
+  "format_version": 1,
+  "provenance": {
+    "dialect": "postgresql",
+    "executed": true,
+    "image_digest": "sha256:0123abcd",
+    "introspector_version": "postgresql/1",
+    "source": "database"
+  },
+  "schema": {
+    "composites": [
+      {
+        "fields": [
+          {
+            "data_type": "numeric(12,2)",
+            "name": "amount"
+          },
+          {
+            "data_type": "character(3)",
+            "name": "currency"
+          }
+        ],
+        "name": {
+          "name": "money_amount",
+          "schema": "public"
+        }
+      }
+    ],
+    "enums": [
+      {
+        "name": {
+          "name": "account_status",
+          "schema": "public"
+        },
+        "values": [
+          "pending",
+          "active",
+          "closed"
+        ]
+      }
+    ],
+    "schemas": [
+      "public"
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "data_type": "integer",
+            "name": "id",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "Users",
+          "schema": "public"
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "text",
+            "name": "x",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "a.b",
+          "schema": "public"
+        }
+      },
+      {
+        "check_constraints": [
+          {
+            "expression": "(id > 0)"
+          },
+          {
+            "expression": "(email ~~ '%@%'::text)",
+            "name": "email_has_at"
+          }
+        ],
+        "columns": [
+          {
+            "data_type": "bigint",
+            "identity": "always",
+            "name": "id",
+            "nullable": false
+          },
+          {
+            "comment": "login \"email\"",
+            "data_type": "character varying(255)",
+            "name": "email",
+            "nullable": false
+          },
+          {
+            "data_type": "timestamp with time zone",
+            "default": "now()",
+            "name": "created_at",
+            "nullable": true
+          },
+          {
+            "data_type": "text",
+            "generated": "lower(email)",
+            "name": "email_lower",
+            "nullable": true
+          },
+          {
+            "data_type": "account_status",
+            "name": "status",
+            "nullable": true
+          }
+        ],
+        "comment": "Customer accounts\nsecond line",
+        "indexes": [
+          {
+            "columns": [
+              "lower(email)"
+            ],
+            "method": "btree",
+            "name": "accounts_active_email",
+            "predicate": "(status = 'active'::account_status)",
+            "unique": false
+          },
+          {
+            "columns": [
+              "id"
+            ],
+            "method": "btree",
+            "name": "accounts_pkey",
+            "unique": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "accounts",
+          "schema": "public"
+        },
+        "primary_key": {
+          "columns": [
+            "id"
+          ],
+          "name": "accounts_pkey"
+        },
+        "unique_constraints": [
+          {
+            "columns": [
+              "email"
+            ],
+            "name": "accounts_email_key"
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "data_type": "bigint",
+            "name": "id",
+            "nullable": true
+          }
+        ],
+        "kind": "view",
+        "name": {
+          "name": "active_accounts",
+          "schema": "public"
+        },
+        "view_definition": " SELECT accounts.id\n   FROM accounts;"
+      },
+      {
+        "columns": [
+          {
+            "data_type": "bigint",
+            "name": "order_id",
+            "nullable": false
+          },
+          {
+            "data_type": "bigint",
+            "name": "account_id",
+            "nullable": false
+          },
+          {
+            "data_type": "integer",
+            "name": "line_no",
+            "nullable": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "account_id"
+            ],
+            "on_delete": "set_null",
+            "on_update": "restrict",
+            "referenced_columns": [
+              "id"
+            ],
+            "referenced_table": {
+              "name": "accounts",
+              "schema": "public"
+            }
+          },
+          {
+            "columns": [
+              "order_id",
+              "account_id"
+            ],
+            "name": "lines_order_fk",
+            "on_delete": "cascade",
+            "on_update": "no_action",
+            "referenced_columns": [
+              "id",
+              "account_id"
+            ],
+            "referenced_table": {
+              "name": "orders",
+              "schema": "public"
+            }
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "order_lines",
+          "schema": "public"
+        },
+        "primary_key": {
+          "columns": [
+            "order_id",
+            "line_no"
+          ]
+        }
+      },
+      {
+        "columns": [
+          {
+            "data_type": "integer",
+            "name": "id",
+            "nullable": true
+          }
+        ],
+        "kind": "table",
+        "name": {
+          "name": "users",
+          "schema": "public"
+        }
+      }
+    ],
+    "unrepresented": [
+      {
+        "kind": "function",
+        "name": "touch()",
+        "schema": "public"
+      },
+      {
+        "detail": "BEFORE UPDATE",
+        "kind": "trigger",
+        "name": "accounts_touch",
+        "schema": "public",
+        "table": {
+          "name": "accounts",
+          "schema": "public"
+        }
+      }
+    ]
+  }
+}

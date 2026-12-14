@@ -1,0 +1,16 @@
+format_version = 1
+
+[source]
+adapter = "pasted-sql"
+dialect = "mysql"
+ddl = """
+CREATE TABLE `t` (
+  id INT AUTO_INCREMENT PRIMARY KEY, -- \"quoted\"
+  note TEXT
+);
+"""
+
+[tables.""."t"]
+x = 0
+y = 0
+collapsed = false
