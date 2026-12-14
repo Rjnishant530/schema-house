@@ -2,6 +2,7 @@
 name = "sh-export"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 epaint_default_fonts = "0.37.0"

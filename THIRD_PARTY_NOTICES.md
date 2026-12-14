@@ -1,6 +1,6 @@
 # Third-party notices
 
-SchemaHouse is proprietary software. It bundles the third-party fonts below,
+SchemaHouse is licensed under the MIT License (see `LICENSE`). It bundles the third-party fonts below,
 each under its own licence. Rust crate dependencies are checked with
 `cargo deny --workspace check licenses bans` (see `deny.toml` and
 `docs/clean-room.md`); `--workspace` covers every workspace member, including

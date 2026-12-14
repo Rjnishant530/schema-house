@@ -95,7 +95,7 @@ ignore = [
 # See https://spdx.org/licenses/ for list of possible licenses
 # [possible values: any SPDX 3.11 short identifier (+ optional exception)].
 # Policy (KTD2, docs/clean-room.md): permissive licenses compatible with
-# closed-source sale only. GPL, AGPL and LGPL are never added here.
+# MIT distribution. GPL, AGPL and LGPL are never added here.
 allow = [
     "MIT",
     "MIT-0",
@@ -130,22 +130,6 @@ exceptions = [
     # are outside cargo-deny's view; they follow the "Bundled font assets"
     # rules in docs/clean-room.md and are listed in THIRD_PARTY_NOTICES.md.
     { allow = ["OFL-1.1", "Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
-    # SchemaHouse's own workspace crates: proprietary, never published.
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "schemahouse" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-model" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-geometry" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-sources" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-ddl" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-engine" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-project" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-layout" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-ai" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-export" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-dbml" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-pipeline" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-lint" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-review" },
-    { allow = ["LicenseRef-SchemaHouse-Proprietary"], crate = "sh-cli" },
 ]
 
 # Some crates don't have (easily) machine readable licensing information,
@@ -165,84 +149,6 @@ exceptions = [
 # Each entry is a crate relative path, and the (opaque) hash of its contents
 #{ path = "LICENSE", hash = 0xbd0eed23 }
 #]
-
-# SchemaHouse's own workspace crates carry no `license` field (they are
-# proprietary and never published; KTD3 forbids hand-editing generated
-# manifests), so their license is declared here instead.
-[[licenses.clarify]]
-crate = "schemahouse"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-model"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-geometry"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-sources"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-ddl"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-engine"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-project"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-layout"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-ai"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-export"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-dbml"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-pipeline"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-lint"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-review"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
-
-[[licenses.clarify]]
-crate = "sh-cli"
-expression = "LicenseRef-SchemaHouse-Proprietary"
-license-files = []
 
 [licenses.private]
 # If true, ignores workspace crates that aren't published, or are only
