@@ -1,0 +1,527 @@
+name: Release
+
+# Builds the SchemaHouse installers (U17, KTD15):
+#   macOS:   universal (arm64 + x86_64) SchemaHouse.app inside a .dmg
+#   Windows: x86_64 .msi (WiX) and NSIS -setup.exe
+# and the schemahouse-cli archives (viewer/CLI plan KTD14):
+#   schemahouse-cli-<version>-linux-x86_64.tar.gz
+#   schemahouse-cli-<version>-macos-universal.zip
+#   schemahouse-cli-<version>-windows-x86_64.zip
+# plus one SHA256SUMS listing every installer and archive.
+#
+# Signing and notarization run only when the matching repository secrets exist;
+# without them the workflow still produces unsigned installers. Nothing is
+# published: installers are uploaded as workflow artifacts and the repository
+# owner decides whether and where to publish them. See docs/releasing.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  CARGO_PACKAGER_VERSION: 0.11.8
+
+jobs:
+  package:
+    name: Package (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            os: macos-latest
+            formats: dmg
+            binaries-dir: target/universal-apple-darwin/release
+            target-triple: universal-apple-darwin
+          - platform: windows
+            os: windows-latest
+            formats: wix,nsis
+            binaries-dir: target/release
+            target-triple: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    env:
+      # Booleans only: secret values never enter the job environment, so build
+      # scripts of dependencies cannot read them. Each secret is passed to the
+      # single step that needs it.
+      HAS_APPLE_SIGNING: ${{ secrets.APPLE_SIGNING_IDENTITY != '' && secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' }}
+      HAS_APPLE_NOTARIZATION: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+      HAS_WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE != '' && secrets.WINDOWS_CERTIFICATE_PASSWORD != '' }}
+      HAS_WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND != '' }}
+      # Matches [macos] minimum-system-version in Packager.toml.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      # rust-toolchain.toml pins the channel and components; rustup installs it on first use.
+      - name: Show toolchain
+        run: rustup show
+
+      - name: Add macOS targets
+        if: matrix.platform == 'macos'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install cargo-packager
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-packager@${{ env.CARGO_PACKAGER_VERSION }}
+
+      - name: Build (macOS, both architectures)
+        if: matrix.platform == 'macos'
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+
+      - name: Merge universal binary
+        if: matrix.platform == 'macos'
+        run: |
+          mkdir -p "${{ matrix.binaries-dir }}"
+          lipo -create \
+            -output "${{ matrix.binaries-dir }}/schemahouse" \
+            target/aarch64-apple-darwin/release/schemahouse \
+            target/x86_64-apple-darwin/release/schemahouse
+          lipo -info "${{ matrix.binaries-dir }}/schemahouse"
+          lipo "${{ matrix.binaries-dir }}/schemahouse" -verify_arch arm64 x86_64
+
+      - name: Build (Windows)
+        if: matrix.platform == 'windows'
+        run: cargo build --release --locked
+
+      - name: Import Windows signing certificate
+        id: wincert
+        if: matrix.platform == 'windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          try {
+            $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password |
+              Where-Object { $_.HasPrivateKey } | Select-Object -First 1
+          } finally {
+            Remove-Item $pfx -Force
+          }
+          if (-not $cert) { throw 'The certificate in WINDOWS_CERTIFICATE has no private key.' }
+          "thumbprint=$($cert.Thumbprint)" >> $env:GITHUB_OUTPUT
+
+      # Derives Packager.ci.json from Packager.toml: checks versions, drops the
+      # local build hook (binaries were built above), points at the built
+      # binary and adds signing settings only when secrets exist.
+      - name: Prepare packager config
+        id: config
+        shell: bash
+        env:
+          BINARIES_DIR: ${{ matrix.binaries-dir }}
+          TARGET_TRIPLE: ${{ matrix.target-triple }}
+          APPLE_SIGNING_IDENTITY: ${{ env.HAS_APPLE_SIGNING == 'true' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          WINDOWS_CERTIFICATE_THUMBPRINT: ${{ steps.wincert.outputs.thumbprint }}
+          WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          python - <<'EOF'
+          import json, os, sys, tomllib
+
+          with open("Packager.toml", "rb") as f:
+              cfg = tomllib.load(f)
+          with open("Cargo.toml", "rb") as f:
+              crate_version = tomllib.load(f)["package"]["version"]
+          with open("crates/sh-cli/Cargo.toml", "rb") as f:
+              cli_version = tomllib.load(f)["package"]["version"]
+
+          if cfg["version"] != crate_version:
+              sys.exit(f"::error::Packager.toml version {cfg['version']} != Cargo.toml version {crate_version}")
+          if cli_version != crate_version:
+              sys.exit(f"::error::crates/sh-cli/Cargo.toml version {cli_version} != Cargo.toml version {crate_version}")
+          ref = os.environ.get("GITHUB_REF", "")
+          if ref.startswith("refs/tags/v") and ref.removeprefix("refs/tags/v") != crate_version:
+              sys.exit(f"::error::Tag {ref.removeprefix('refs/tags/')} does not match Cargo.toml version {crate_version}")
+
+          cfg.pop("before-packaging-command", None)
+          cfg["binaries-dir"] = os.environ["BINARIES_DIR"]
+          cfg["target-triple"] = os.environ["TARGET_TRIPLE"]
+
+          platform = os.environ["PLATFORM"]
+          identity = os.environ.get("APPLE_SIGNING_IDENTITY", "")
+          thumbprint = os.environ.get("WINDOWS_CERTIFICATE_THUMBPRINT", "")
+          sign_command = os.environ.get("WINDOWS_SIGN_COMMAND", "")
+          signing = "unsigned"
+          if platform == "macos" and identity:
+              cfg.setdefault("macos", {})["signing-identity"] = identity
+              signing = "Developer ID identity"
+          elif platform == "windows" and thumbprint:
+              cfg.setdefault("windows", {})["certificate-thumbprint"] = thumbprint
+              signing = "signtool with imported certificate"
+          elif platform == "windows" and sign_command:
+              if "%1" not in sign_command:
+                  sys.exit("::error::WINDOWS_SIGN_COMMAND must contain %1 (the file to sign)")
+              cfg.setdefault("windows", {})["sign-command"] = sign_command
+              signing = "custom sign command"
+
+          with open("Packager.ci.json", "w", encoding="utf-8") as f:
+              json.dump(cfg, f, indent=2)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"version={crate_version}\n")
+          print(f"version {crate_version}, {platform}: {signing}")
+          EOF
+
+      - name: Package
+        shell: bash
+        env:
+          # Read by cargo-packager itself, and only when a signing identity was
+          # configured above. Notarization uses the Apple ID trio.
+          APPLE_CERTIFICATE: ${{ env.HAS_APPLE_SIGNING == 'true' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ env.HAS_APPLE_SIGNING == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_ID: ${{ env.HAS_APPLE_NOTARIZATION == 'true' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ env.HAS_APPLE_NOTARIZATION == 'true' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ env.HAS_APPLE_NOTARIZATION == 'true' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          # cargo-packager treats a set-but-empty variable as present, so unset empty ones.
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then unset "$v"; fi
+          done
+          cargo packager --config Packager.ci.json --formats "${{ matrix.formats }}"
+
+      # cargo-packager notarizes and staples the .app; notarize the .dmg too so a
+      # downloaded disk image passes Gatekeeper without a network lookup.
+      - name: Notarize and staple dmg
+        if: matrix.platform == 'macos' && env.HAS_APPLE_SIGNING == 'true' && env.HAS_APPLE_NOTARIZATION == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for dmg in dist/*.dmg; do
+            xcrun notarytool submit "$dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+            xcrun stapler staple "$dmg"
+          done
+
+      - name: Verify macOS signature
+        if: matrix.platform == 'macos' && env.HAS_APPLE_SIGNING == 'true'
+        run: |
+          for dmg in dist/*.dmg; do
+            codesign --verify --verbose=2 "$dmg"
+            if [ "$HAS_APPLE_NOTARIZATION" = "true" ]; then
+              spctl --assess --type open --context context:primary-signature --verbose "$dmg"
+            fi
+          done
+
+      - name: Verify Windows signatures
+        if: matrix.platform == 'windows' && (env.HAS_WINDOWS_CERTIFICATE == 'true' || env.HAS_WINDOWS_SIGN_COMMAND == 'true')
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -File | Where-Object { $_.Extension -in '.msi', '.exe' } | ForEach-Object {
+            $sig = Get-AuthenticodeSignature $_.FullName
+            "{0}: {1}" -f $_.Name, $sig.Status
+            if ($sig.Status -ne 'Valid') { throw "$($_.Name) is not validly signed: $($sig.StatusMessage)" }
+          }
+
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          shopt -s nullglob
+          files=(*.dmg *.msi *-setup.exe)
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::no installers in dist/"; exit 1; fi
+          if command -v sha256sum >/dev/null; then sha256sum "${files[@]}"; else shasum -a 256 "${files[@]}"; fi > SHA256SUMS-${{ matrix.platform }}.txt
+          cat SHA256SUMS-${{ matrix.platform }}.txt
+          ls -l "${files[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schemahouse-${{ steps.config.outputs.version }}-${{ matrix.platform }}
+          path: |
+            dist/*.dmg
+            dist/*.msi
+            dist/*-setup.exe
+            dist/SHA256SUMS-${{ matrix.platform }}.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  cli:
+    name: CLI archive (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # glibc build on the oldest hosted Ubuntu image (KTD14), so the
+          # binary runs on older distributions too. Move to the next oldest
+          # image when GitHub retires this one.
+          - platform: linux
+            os: ubuntu-22.04
+            archive-suffix: linux-x86_64.tar.gz
+            binary: schemahouse-cli
+          - platform: macos
+            os: macos-latest
+            archive-suffix: macos-universal.zip
+            binary: schemahouse-cli
+          - platform: windows
+            os: windows-latest
+            archive-suffix: windows-x86_64.zip
+            binary: schemahouse-cli.exe
+    runs-on: ${{ matrix.os }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      # Booleans only, as in the package job: each secret is passed to the
+      # single step that needs it, after the build.
+      HAS_APPLE_SIGNING: ${{ secrets.APPLE_SIGNING_IDENTITY != '' && secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' }}
+      HAS_APPLE_NOTARIZATION: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+      HAS_WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE != '' && secrets.WINDOWS_CERTIFICATE_PASSWORD != '' }}
+      HAS_WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND != '' }}
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # Relative to the workspace, so bash, pwsh and the signing tools agree.
+      STAGE: cli-stage
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The CLI is versioned with the app (KTD14): all three versions and the
+      # tag must agree.
+      - name: Check versions
+        id: version
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, sys, tomllib
+
+          def version(path, *keys):
+              with open(path, "rb") as f:
+                  value = tomllib.load(f)
+              for key in keys:
+                  value = value[key]
+              return value
+
+          app = version("Cargo.toml", "package", "version")
+          cli = version("crates/sh-cli/Cargo.toml", "package", "version")
+          packager = version("Packager.toml", "version")
+          if cli != app or packager != app:
+              sys.exit(f"::error::versions differ: Cargo.toml {app}, crates/sh-cli/Cargo.toml {cli}, Packager.toml {packager}")
+          ref = os.environ.get("GITHUB_REF", "")
+          if ref.startswith("refs/tags/v") and ref.removeprefix("refs/tags/v") != app:
+              sys.exit(f"::error::Tag {ref.removeprefix('refs/tags/')} does not match Cargo.toml version {app}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"version={app}\n")
+          print(f"schemahouse-cli {app}")
+          PY
+
+      - name: Show toolchain
+        run: rustup show
+
+      - name: Add macOS targets
+        if: matrix.platform == 'macos'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-cli
+
+      - name: Build (macOS, both architectures)
+        if: matrix.platform == 'macos'
+        run: |
+          cargo build -p sh-cli --release --locked --target aarch64-apple-darwin
+          cargo build -p sh-cli --release --locked --target x86_64-apple-darwin
+
+      - name: Build (Linux, Windows)
+        if: matrix.platform != 'macos'
+        run: cargo build -p sh-cli --release --locked
+
+      # The archive holds the binary, the notices, and the licences of the
+      # fonts the binary embeds in viewer and SVG exports.
+      - name: Stage archive contents
+        shell: bash
+        run: |
+          mkdir -p "$STAGE/licenses"
+          if [ "${{ matrix.platform }}" = macos ]; then
+            lipo -create -output "$STAGE/schemahouse-cli" \
+              target/aarch64-apple-darwin/release/schemahouse-cli \
+              target/x86_64-apple-darwin/release/schemahouse-cli
+            lipo "$STAGE/schemahouse-cli" -verify_arch arm64 x86_64
+          else
+            cp "target/release/${{ matrix.binary }}" "$STAGE/"
+          fi
+          cp THIRD_PARTY_NOTICES.md "$STAGE/"
+          cp crates/sh-export/src/viewer/assets/UFL.txt crates/sh-export/src/viewer/assets/Hack-LICENSE.txt "$STAGE/licenses/"
+          "$STAGE/${{ matrix.binary }}" --version
+
+      # macOS signing for a loose binary (cargo-packager only signs the app
+      # bundle): a temporary keychain, then codesign with the hardened runtime
+      # and a secure timestamp, after lipo.
+      - name: Sign macOS binary
+        if: matrix.platform == 'macos' && env.HAS_APPLE_SIGNING == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          keychain="$RUNNER_TEMP/cli-signing.keychain-db"
+          keychain_password=$(uuidgen)
+          cert="$RUNNER_TEMP/cli-signing.p12"
+          trap 'rm -f "$cert"' EXIT
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$cert"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$cert" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          codesign --force --options runtime --timestamp --keychain "$keychain" \
+            --sign "$APPLE_SIGNING_IDENTITY" "$STAGE/schemahouse-cli"
+          codesign --verify --strict --verbose=2 "$STAGE/schemahouse-cli"
+
+      - name: Import Windows signing certificate
+        id: wincert
+        if: matrix.platform == 'windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          try {
+            $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password |
+              Where-Object { $_.HasPrivateKey } | Select-Object -First 1
+          } finally {
+            Remove-Item $pfx -Force
+          }
+          if (-not $cert) { throw 'The certificate in WINDOWS_CERTIFICATE has no private key.' }
+          "thumbprint=$($cert.Thumbprint)" >> $env:GITHUB_OUTPUT
+
+      # The exe is signed before zipping (KTD14). Same tools and rules as the
+      # app's signing: signtool with the imported certificate, otherwise
+      # WINDOWS_SIGN_COMMAND split on single spaces with %1 as the file and run
+      # without a shell. The certificate wins when both exist.
+      - name: Sign Windows binary
+        if: matrix.platform == 'windows' && (env.HAS_WINDOWS_CERTIFICATE == 'true' || env.HAS_WINDOWS_SIGN_COMMAND == 'true')
+        shell: pwsh
+        env:
+          THUMBPRINT: ${{ steps.wincert.outputs.thumbprint }}
+          WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND }}
+        run: |
+          $exe = (Resolve-Path (Join-Path $env:STAGE 'schemahouse-cli.exe')).Path
+          if ($env:THUMBPRINT) {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+              Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName | Select-Object -Last 1
+            if (-not $signtool) { throw 'signtool.exe not found in the Windows SDK' }
+            & $signtool.FullName sign /fd sha256 /sha1 $env:THUMBPRINT /tr http://timestamp.digicert.com /td sha256 $exe
+          } else {
+            if (-not $env:WINDOWS_SIGN_COMMAND.Contains('%1')) { throw 'WINDOWS_SIGN_COMMAND must contain %1 (the file to sign)' }
+            $parts = $env:WINDOWS_SIGN_COMMAND.Split(' ') | ForEach-Object { $_.Replace('%1', $exe) }
+            & $parts[0] @($parts | Select-Object -Skip 1)
+          }
+          if ($LASTEXITCODE -ne 0) { throw "signing exited with $LASTEXITCODE" }
+          $sig = Get-AuthenticodeSignature $exe
+          "schemahouse-cli.exe: $($sig.Status)"
+          if ($sig.Status -ne 'Valid') { throw "schemahouse-cli.exe is not validly signed: $($sig.StatusMessage)" }
+
+      - name: Archive
+        id: archive
+        shell: bash
+        run: |
+          name="schemahouse-cli-${{ steps.version.outputs.version }}-${{ matrix.archive-suffix }}"
+          mkdir -p dist
+          case "${{ matrix.platform }}" in
+            linux) tar -czf "dist/$name" -C "$STAGE" . ;;
+            macos) (cd "$STAGE" && zip -r -X "$GITHUB_WORKSPACE/dist/$name" .) ;;
+            windows) pwsh -NoProfile -Command "Compress-Archive -Path '$STAGE/*' -DestinationPath 'dist/$name'" ;;
+          esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          ls -l "dist/$name"
+
+      # A loose binary cannot be stapled, so the zip is notarized and
+      # Gatekeeper looks the ticket up online on first run (docs/cli.md).
+      - name: Notarize macOS archive
+        if: matrix.platform == 'macos' && env.HAS_APPLE_SIGNING == 'true' && env.HAS_APPLE_NOTARIZATION == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          zip="dist/${{ steps.archive.outputs.name }}"
+          xcrun notarytool submit "$zip" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" --wait --output-format json > "$RUNNER_TEMP/notary.json"
+          cat "$RUNNER_TEMP/notary.json"
+          status=$(plutil -extract status raw "$RUNNER_TEMP/notary.json")
+          if [ "$status" != "Accepted" ]; then
+            id=$(plutil -extract id raw "$RUNNER_TEMP/notary.json")
+            xcrun notarytool log "$id" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID"
+            echo "::error::notarization status $status"
+            exit 1
+          fi
+
+      - name: Remove signing keychain
+        if: always() && matrix.platform == 'macos' && env.HAS_APPLE_SIGNING == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/cli-signing.keychain-db" || true
+
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          name="${{ steps.archive.outputs.name }}"
+          if command -v sha256sum >/dev/null; then sha256sum "$name"; else shasum -a 256 "$name"; fi > SHA256SUMS-cli-${{ matrix.platform }}.txt
+          cat SHA256SUMS-cli-${{ matrix.platform }}.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schemahouse-cli-${{ steps.version.outputs.version }}-${{ matrix.platform }}
+          path: |
+            dist/${{ steps.archive.outputs.name }}
+            dist/SHA256SUMS-cli-${{ matrix.platform }}.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  checksums:
+    name: SHA256SUMS
+    needs: [package, cli]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Combined SHA256SUMS
+        run: |
+          cd dist
+          shopt -s nullglob
+          files=(*.dmg *.msi *-setup.exe schemahouse-cli-*.tar.gz schemahouse-cli-*.zip)
+          sha256sum "${files[@]}" > SHA256SUMS
+          cat SHA256SUMS
+          # Every per-job entry must appear in the combined file (Windows
+          # sha256sum may mark names with '*' for binary mode).
+          for part in SHA256SUMS-*.txt; do
+            tr -d '\r' < "$part" | sed 's/ \*/  /' | while IFS= read -r line; do
+              grep -qxF "$line" SHA256SUMS || { echo "::error::$part: '$line' is not in SHA256SUMS"; exit 1; }
+            done
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schemahouse-${{ needs.cli.outputs.version }}-SHA256SUMS
+          path: dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30

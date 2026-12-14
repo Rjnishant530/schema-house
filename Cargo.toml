@@ -1,0 +1,39 @@
+[package]
+name = "schemahouse"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+directories = "6.0.0"
+eframe = { version = "0.37", features = ["persistence", "glow"] }
+rfd = "0.18"
+serde = { version = "1.0.229", features = ["derive"] }
+sh-ai = { version = "0.1.0", path = "crates/sh-ai" }
+sh-dbml = { version = "0.1.0", path = "crates/sh-dbml" }
+sh-ddl = { version = "0.1.0", path = "crates/sh-ddl" }
+sh-engine = { version = "0.1.0", path = "crates/sh-engine" }
+sh-export = { version = "0.1.0", path = "crates/sh-export" }
+sh-geometry = { version = "0.1.0", path = "crates/sh-geometry" }
+sh-layout = { version = "0.1.0", path = "crates/sh-layout" }
+sh-lint = { version = "0.1.0", path = "crates/sh-lint" }
+sh-model = { version = "0.1.0", path = "crates/sh-model" }
+sh-pipeline = { version = "0.1.0", path = "crates/sh-pipeline" }
+sh-project = { version = "0.1.0", path = "crates/sh-project" }
+sh-review = { version = "0.1.0", path = "crates/sh-review" }
+sh-sources = { version = "0.1.0", path = "crates/sh-sources" }
+tokio = { version = "1.54", features = ["full"] }
+tracing = "0.1.44"
+tracing-appender = "0.2.5"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+uuid = { version = "1.29", features = ["v4"] }
+
+[workspace]
+members = ["crates/sh-ai","crates/sh-cli","crates/sh-dbml","crates/sh-ddl", "crates/sh-engine", "crates/sh-export","crates/sh-geometry", "crates/sh-layout", "crates/sh-lint", "crates/sh-model", "crates/sh-pipeline", "crates/sh-project", "crates/sh-review", "crates/sh-sources"]
+resolver = "3"
+
+[dev-dependencies]
+egui_kittest = "0.37"
+tempfile = "3.27.0"
+
+[build-dependencies]
+winresource = "0.1.34"

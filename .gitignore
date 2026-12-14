@@ -1,0 +1,15 @@
+/target
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local environment files at the repo root (fixture .env files under fixtures/ are dummy and tracked)
+/.env
+/.env.*
+
+# Packaging output
+/dist/

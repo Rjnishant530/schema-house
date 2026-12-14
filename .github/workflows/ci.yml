@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # rust-toolchain.toml pins the channel and components; rustup installs it on first use.
+      - name: Show toolchain
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test (no Docker)
+        run: cargo test --workspace
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      # --workspace checks every member: plain `cargo deny check` follows only
+      # the root package and misses crates such as sh-cli and its clap.
+      - name: License and ban policy
+        run: cargo deny --workspace check licenses bans
+
+  docker-integration:
+    name: Docker integration (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # System libraries needed to compile eframe (winit/glow/wgpu) and rfd (GTK3) on Linux.
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libgtk-3-dev libssl-dev pkg-config
+
+      - name: Show toolchain
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+
+      # The canonical layout golden coordinates (KTD1) must match on Linux too;
+      # the check job covers Windows and macOS.
+      - name: Canonical layout golden
+        run: cargo test -p sh-pipeline --test placement
+
+      - name: Docker info
+        run: docker info
+
+      # sh-cli's Docker tests run in the cli job, which installs no GUI packages.
+      - name: Docker integration tests
+        env:
+          SCHEMAHOUSE_DOCKER_TESTS: "1"
+        run: cargo test --workspace --exclude sh-cli -- --ignored
+
+  cli:
+    name: CLI (ubuntu-latest, no GUI packages)
+    runs-on: ubuntu-latest
+    # No apt step on purpose: schemahouse-cli must build without GTK, X11 or
+    # Wayland libraries (R1, KTD14).
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cli
+
+      - name: No GUI crates in the CLI
+        run: |
+          cargo tree -p sh-cli -e normal --prefix none --locked | sort -u > "$RUNNER_TEMP/cli-tree.txt"
+          if grep -E '^(egui|eframe|winit)([-_][a-z0-9_-]+)? v' "$RUNNER_TEMP/cli-tree.txt"; then
+            echo "::error::schemahouse-cli depends on a GUI crate (listed above)"
+            exit 1
+          fi
+
+      - name: Test sh-cli, sh-pipeline and sh-export
+        run: cargo test -p sh-cli -p sh-pipeline -p sh-export --locked -j 4
+
+      - name: Docker info
+        run: docker info
+
+      - name: Docker-gated CLI tests
+        env:
+          SCHEMAHOUSE_DOCKER_TESTS: "1"
+        run: cargo test -p sh-cli --locked -j 4 -- --ignored
+
+      - name: Build schemahouse-cli (release)
+        run: |
+          cargo build -p sh-cli --release --locked -j 4
+          echo "SCHEMAHOUSE_CLI=$PWD/target/release/schemahouse-cli" >> "$GITHUB_ENV"
+
+      # The fixtures commit no schemahouse.toml (the app creates it), so write
+      # the minimal one the app writes before its first build. A git repo makes
+      # the copy look like a checkout, as in the documented workflow.
+      - name: Prepare fixture copies
+        run: |
+          prepare() { # <fixture> <dialect>
+            dest="$RUNNER_TEMP/$1"
+            mkdir -p "$dest"
+            cp -a "fixtures/$1/." "$dest/"
+            git -C "$dest" init -q
+            printf 'format_version = 1\n\n[source]\nadapter = "dbmate"\ndialect = "%s"\n' "$2" \
+              > "$dest/db/migrations/schemahouse.toml"
+          }
+          prepare dbmate-postgres postgresql
+          prepare large-1000 sqlite
+
+      # The steps of the workflow in docs/cli.md, against dbmate-postgres with
+      # the binary built above instead of a downloaded release.
+      - name: Documented workflow (dbmate-postgres)
+        working-directory: ${{ runner.temp }}/dbmate-postgres
+        env:
+          SCHEMAHOUSE_FOLDER: db/migrations
+        run: |
+          set +e
+          "$SCHEMAHOUSE_CLI" check "$SCHEMAHOUSE_FOLDER"; code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then echo "::error::check before the first build exited $code, expected 1 (stale)"; exit 1; fi
+          "$SCHEMAHOUSE_CLI" build "$SCHEMAHOUSE_FOLDER"
+          "$SCHEMAHOUSE_CLI" check "$SCHEMAHOUSE_FOLDER"
+          mkdir -p "$RUNNER_TEMP/schema-viewer"
+          "$SCHEMAHOUSE_CLI" export "$SCHEMAHOUSE_FOLDER" --format html --output "$RUNNER_TEMP/schema-viewer/index.html"
+          test -s "$RUNNER_TEMP/schema-viewer/index.html"
+          # A second build of an in-sync diagram writes nothing.
+          before=$(sha256sum db/migrations/schemahouse.*)
+          "$SCHEMAHOUSE_CLI" build "$SCHEMAHOUSE_FOLDER"
+          [ "$before" = "$(sha256sum db/migrations/schemahouse.*)" ]
+          leftover=$(docker ps -aq --filter label=schemahouse.owner=cli)
+          if [ -n "$leftover" ]; then echo "::error::CLI containers left behind: $leftover"; exit 1; fi
+
+      # Success Criteria: the HTML export of a 1,000-table diagram takes at most
+      # 10 seconds. The build is not timed.
+      - name: Export time (large-1000)
+        working-directory: ${{ runner.temp }}/large-1000
+        run: |
+          "$SCHEMAHOUSE_CLI" build db/migrations
+          start=$(date +%s%N)
+          "$SCHEMAHOUSE_CLI" export db/migrations --format html --output "$RUNNER_TEMP/large-1000.html"
+          ms=$(( ($(date +%s%N) - start) / 1000000 ))
+          echo "large-1000 HTML export: ${ms} ms, $(stat -c %s "$RUNNER_TEMP/large-1000.html") bytes"
+          if [ "$ms" -gt 10000 ]; then echo "::error::HTML export took ${ms} ms (limit 10000 ms)"; exit 1; fi

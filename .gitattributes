@@ -1,0 +1,7 @@
+# Byte-exact goldens and deterministic SchemaHouse files need stable line endings.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.otf binary
