@@ -154,5 +154,4 @@ SCHEMAHOUSE_DOCKER_TESTS=1 cargo test --workspace -- --ignored
 ## Clean-room policy
 
 SchemaHouse is open source under the MIT License (see [`LICENSE`](LICENSE)) and contains no ChartDB code,
-queries, strings or assets. Read [`docs/clean-room.md`](docs/clean-room.md)
-before contributing.
+queries, strings or assets.

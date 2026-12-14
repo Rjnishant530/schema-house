@@ -94,7 +94,7 @@ ignore = [
 # List of explicitly allowed licenses
 # See https://spdx.org/licenses/ for list of possible licenses
 # [possible values: any SPDX 3.11 short identifier (+ optional exception)].
-# Policy (KTD2, docs/clean-room.md): permissive licenses compatible with
+# Policy (KTD2): permissive licenses compatible with
 # MIT distribution. GPL, AGPL and LGPL are never added here.
 allow = [
     "MIT",
@@ -127,8 +127,7 @@ exceptions = [
     # egui's bundled default fonts (Ubuntu-Light, Hack, Noto Emoji, emoji-icon-font).
     # OFL-1.1 is allowed only here, not globally. Font files bundled as
     # assets (IBM Plex under assets/fonts/, OFL-1.1 with assets/fonts/OFL.txt)
-    # are outside cargo-deny's view; they follow the "Bundled font assets"
-    # rules in docs/clean-room.md and are listed in THIRD_PARTY_NOTICES.md.
+    # are outside cargo-deny's view; they are listed in THIRD_PARTY_NOTICES.md.
     { allow = ["OFL-1.1", "Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
 ]
 

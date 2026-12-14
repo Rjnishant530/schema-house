@@ -9,7 +9,7 @@
 //! same schema for everything both formats represent.
 //!
 //! Written from the public DBML specification
-//! (<https://dbml.dbdiagram.io/docs>) only; see `docs/clean-room.md`.
+//! (<https://dbml.dbdiagram.io/docs>) only.
 //!
 //! Nothing here panics or recurses without bound on untrusted input: input
 //! is capped at [`MAX_DBML_BYTES`], brace / bracket / parenthesis nesting at

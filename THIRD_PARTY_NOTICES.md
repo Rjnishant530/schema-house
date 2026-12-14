@@ -2,8 +2,7 @@
 
 SchemaHouse is licensed under the MIT License (see `LICENSE`). It bundles the third-party fonts below,
 each under its own licence. Rust crate dependencies are checked with
-`cargo deny --workspace check licenses bans` (see `deny.toml` and
-`docs/clean-room.md`); `--workspace` covers every workspace member, including
+`cargo deny --workspace check licenses bans` (see `deny.toml`); `--workspace` covers every workspace member, including
 `sh-cli` (the `schemahouse-cli` binary), not only the app.
 
 ## IBM Plex Sans, IBM Plex Mono and IBM Plex Math
