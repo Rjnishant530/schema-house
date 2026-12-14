@@ -1,0 +1,13 @@
+[package]
+name = "sh-layout"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+petgraph = "0.8"
+rust-sugiyama = "0.4"
+sh-geometry = { version = "0.1.0", path = "../sh-geometry" }
+sh-model = { version = "0.1.0", path = "../sh-model" }
+
+[dev-dependencies]
+proptest = "1.12.0"

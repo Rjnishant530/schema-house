@@ -1,0 +1,1 @@
+{"type":"object","additionalProperties":false,"required":["ddl"],"properties":{"ddl":{"type":"string","description":"The converted schema DDL for the target dialect."}}}

@@ -1,0 +1,20 @@
+[package]
+name = "sh-export"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+epaint_default_fonts = "0.37.0"
+harfrust = "0.15.0"
+resvg = "0.50"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.2"
+sh-geometry = { version = "0.1.0", path = "../sh-geometry" }
+sh-model = { version = "0.1.0", path = "../sh-model" }
+svg = "0.18"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+sh-ddl = { path = "../sh-ddl" }

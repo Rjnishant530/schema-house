@@ -1,0 +1,42 @@
+<svg font-family="Ubuntu, sans-serif" font-weight="300" height="192" viewBox="-24 -24 528 192" width="528" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
+<g class="areas"/>
+<g class="relationships">
+<g class="relationship" fill="none" stroke="#8a94a6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<path class="line" d="M320 108L240 108L240 44L160 44"/>
+<path class="marker" d="M320 102L308 108M320 114L308 108"/>
+<path class="marker" d="M164.2 39.2V48.8M168.4 39.2V48.8"/>
+</g>
+</g>
+<g class="tables">
+<g class="table">
+<rect fill="#ffffff" height="104" rx="6" width="160" x="320" y="40"/>
+<path d="M320 72V46Q320 40 326 40H474Q480 40 480 46V72Z" fill="#e4e9f0"/>
+<text fill="#111827" font-size="14" x="330" y="61.2">public.orders</text>
+<path d="M320 72H480" stroke="#c4ccd8"/>
+<text fill="#b46a0a" font-size="11" text-anchor="middle" x="339" y="88.09">PK</text>
+<text fill="#1f2937" font-size="13" x="348" y="88.83">id</text>
+<text fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="470" y="88.15">BIGINT</text>
+<text fill="#2563c8" font-size="11" text-anchor="middle" x="339" y="112.09">FK</text>
+<text fill="#1f2937" font-size="13" x="348" y="112.83">user_id</text>
+<text fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="470" y="112.15">BIGINT</text>
+<text fill="#1f2937" font-size="13" x="348" y="136.83">note</text>
+<text fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="470" y="136.15">TEXT?</text>
+<path d="M321 96H479M321 120H479" stroke="#eef1f5"/>
+<rect fill="none" height="104" rx="6" stroke="#c4ccd8" width="160" x="320" y="40"/>
+</g>
+<g class="table">
+<rect fill="#ffffff" height="80" rx="6" width="160" x="0" y="0"/>
+<path d="M0 32V6Q0 0 6 0H154Q160 0 160 6V32Z" fill="#e4e9f0"/>
+<text fill="#111827" font-size="14" x="10" y="21.2">public.users</text>
+<path d="M0 32H160" stroke="#c4ccd8"/>
+<text fill="#b46a0a" font-size="11" text-anchor="middle" x="19" y="48.09">PK</text>
+<text fill="#1f2937" font-size="13" x="28" y="48.83">id</text>
+<text fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="150" y="48.15">BIGINT</text>
+<text fill="#1f2937" font-size="13" x="28" y="72.83">email</text>
+<text fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="150" y="72.15">TEXT</text>
+<path d="M1 56H159" stroke="#eef1f5"/>
+<rect fill="none" height="80" rx="6" stroke="#c4ccd8" width="160" x="0" y="0"/>
+</g>
+</g>
+<g class="notes"/>
+</svg>

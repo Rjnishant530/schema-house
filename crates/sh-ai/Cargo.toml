@@ -1,0 +1,15 @@
+[package]
+name = "sh-ai"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+jsonschema = { version = "0.63.2", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sh-model = { version = "0.1.0", path = "../sh-model" }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54", features = ["full"] }
+tracing = "0.1.44"
+which = "8"

@@ -1,0 +1,11 @@
+[package]
+name = "sh-lint"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sh-model = { version = "0.1.0", path = "../sh-model" }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+sh-ddl = { version = "0.1.0", path = "../sh-ddl" }

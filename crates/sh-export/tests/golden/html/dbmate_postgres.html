@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-051KLf+wtLyGQbl3Yol7yRE5At4oKbo0WsNHZM776HA='; style-src 'sha256-ypKv/EwpV3wqqHXOe9xhA5pIiLTK+PaxOoph+OZkAsU='; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>dbmate-postgres</title>
+<style>/* viewer stylesheet */</style>
+</head>
+<body>
+<header id="bar"><div class="info"><h1>dbmate-postgres</h1><span class="meta">PostgreSQL</span><span class="meta">Last migration: 20240105090600_index_orders_concurrently</span><span class="meta">from executed migrations</span></div><div class="search"><input id="search" type="search" placeholder="Search tables and columns" aria-label="Search tables and columns" autocomplete="off" spellcheck="false"><ul id="results" role="listbox" hidden></ul></div><div class="tools"><button id="zoom-out" type="button" title="Zoom out">−</button><button id="zoom-in" type="button" title="Zoom in">+</button><button id="fit" type="button" title="Fit to view">Fit</button><button id="theme" type="button" title="Switch light or dark theme">Theme</button></div></header>
+<main><div id="canvas"><svg font-family="Ubuntu, sans-serif" font-weight="300" height="224" viewBox="-24 -24 2182 224" width="2182" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
+<g class="areas"/>
+<g class="relationships">
+<g class="relationship stroke-edge" fill="none" stroke="#8a94a6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<path class="line" d="M192 68L256 68L256 44L320 44"/>
+<path class="marker" d="M192 62L204 68M192 74L204 68"/>
+<path class="marker" d="M316.4 39.2V48.8"/>
+<circle class="fill-background" cx="311.36" cy="44" fill="#ffffff" r="2.64"/>
+</g>
+<g class="relationship stroke-edge" fill="none" stroke="#8a94a6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<path class="line" d="M1171 44L1600 44"/>
+<path class="marker" d="M1171 38L1183 44M1171 50L1183 44"/>
+<path class="marker" d="M1595.8 39.2V48.8M1591.6 39.2V48.8"/>
+</g>
+<g class="relationship stroke-edge" fill="none" stroke="#8a94a6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<path class="line" d="M1600 68L1070 68L1070 44L540 44"/>
+<path class="marker" d="M1600 62L1588 68M1600 74L1588 68"/>
+<path class="marker" d="M544.2 39.2V48.8M548.4 39.2V48.8"/>
+</g>
+<g class="relationship stroke-edge" fill="none" stroke="#8a94a6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<path class="line" d="M1920 68L1545.5 68L1545.5 44L1171 44"/>
+<path class="marker" d="M1920 62L1908 68M1920 74L1908 68"/>
+<path class="marker" d="M1175.2 39.2V48.8M1179.4 39.2V48.8"/>
+</g>
+</g>
+<g class="tables">
+<g class="table" id="t0">
+<rect class="fill-table-fill" fill="#ffffff" height="152" rx="6" width="192" x="0" y="0"/>
+<path class="fill-header-fill" d="M0 32V6Q0 0 6 0H186Q192 0 192 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="10" y="21.2">public.AuditLog</text>
+<path class="stroke-table-border" d="M0 32H192" stroke="#c4ccd8"/>
+<text class="fill-pk-badge" fill="#b46a0a" font-size="11" text-anchor="middle" x="19" y="48.09">PK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="28" y="48.83">Id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="182" y="48.15">bigserial</text>
+<text class="fill-fk-badge" fill="#2563c8" font-size="11" text-anchor="middle" x="19" y="72.09">FK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="28" y="72.83">UserId</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="182" y="72.15">BIGINT?</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="28" y="96.83">Action</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="182" y="96.15">TEXT</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="28" y="120.83">Payload</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="182" y="120.15">JSONB</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="28" y="144.83">LoggedAt</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="182" y="144.15">TIMESTAMPTZ</text>
+<path class="stroke-row-separator" d="M1 56H191M1 80H191M1 104H191M1 128H191" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="152" rx="6" stroke="#c4ccd8" width="192" x="0" y="0"/>
+</g>
+<g class="table" id="t1">
+<rect class="fill-table-fill" fill="#ffffff" height="152" rx="6" width="220" x="320" y="0"/>
+<path class="fill-header-fill" d="M320 32V6Q320 0 326 0H534Q540 0 540 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="330" y="21.2">public.users</text>
+<path class="stroke-table-border" d="M320 32H540" stroke="#c4ccd8"/>
+<text class="fill-pk-badge" fill="#b46a0a" font-size="11" text-anchor="middle" x="339" y="48.09">PK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="348" y="48.83">id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="530" y="48.15">BIGINT</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="348" y="72.83">email</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="530" y="72.15">TEXT</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="348" y="96.83">display_name</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="530" y="96.15">VARCHAR(80)?</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="348" y="120.83">is_admin</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="530" y="120.15">BOOLEAN</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="348" y="144.83">created_at</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="530" y="144.15">TIMESTAMPTZ</text>
+<path class="stroke-row-separator" d="M321 56H539M321 80H539M321 104H539M321 128H539" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="152" rx="6" stroke="#c4ccd8" width="220" x="320" y="0"/>
+</g>
+<g class="view" id="t2">
+<rect class="fill-table-fill" fill="#ffffff" height="80" rx="6" width="160" x="640" y="0"/>
+<path class="fill-header-fill" d="M640 32V6Q640 0 646 0H794Q800 0 800 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="650" y="21.2">sales.daily_revenue</text>
+<path class="stroke-table-border" d="M640 32H800" stroke="#c4ccd8"/>
+<text class="fill-text" fill="#1f2937" font-size="13" x="668" y="48.83">day</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="790" y="48.15">?</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="668" y="72.83">revenue</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="790" y="72.15">?</text>
+<path class="stroke-row-separator" d="M641 56H799" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="80" rx="6" stroke="#c4ccd8" stroke-dasharray="6 4" width="160" x="640" y="0"/>
+</g>
+<g class="table" id="t3">
+<rect class="fill-table-fill" fill="#ffffff" height="176" rx="6" width="211" x="960" y="0"/>
+<path class="fill-header-fill" d="M960 32V6Q960 0 966 0H1165Q1171 0 1171 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="970" y="21.2">sales.order_items</text>
+<path class="stroke-table-border" d="M960 32H1171" stroke="#c4ccd8"/>
+<text class="fill-pk-badge" fill="#b46a0a" font-size="11" text-anchor="middle" x="979" y="48.09">PK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="988" y="48.83">order_id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1161" y="48.15">BIGINT</text>
+<text class="fill-pk-badge" fill="#b46a0a" font-size="11" text-anchor="middle" x="979" y="72.09">PK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="988" y="72.83">line_no</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1161" y="72.15">INTEGER</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="988" y="96.83">product_sku</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1161" y="96.15">VARCHAR(32)</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="988" y="120.83">quantity</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1161" y="120.15">INTEGER</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="988" y="144.83">unit_price</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1161" y="144.15">NUMERIC(12,2)</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="988" y="168.83">line_total</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1161" y="168.15">NUMERIC(12,2)?</text>
+<path class="stroke-row-separator" d="M961 56H1170M961 80H1170M961 104H1170M961 128H1170M961 152H1170" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="176" rx="6" stroke="#c4ccd8" width="211" x="960" y="0"/>
+</g>
+<g class="view" id="t4">
+<rect class="fill-table-fill" fill="#ffffff" height="104" rx="6" width="160" x="1280" y="0"/>
+<path class="fill-header-fill" d="M1280 32V6Q1280 0 1286 0H1434Q1440 0 1440 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="1290" y="21.2">sales.order_totals</text>
+<path class="stroke-table-border" d="M1280 32H1440" stroke="#c4ccd8"/>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1308" y="48.83">order_id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1430" y="48.15">BIGINT?</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1308" y="72.83">user_id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1430" y="72.15">BIGINT?</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1308" y="96.83">total</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1430" y="96.15">?</text>
+<path class="stroke-row-separator" d="M1281 56H1439M1281 80H1439" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="104" rx="6" stroke="#c4ccd8" stroke-dasharray="6 4" width="160" x="1280" y="0"/>
+</g>
+<g class="table" id="t5">
+<rect class="fill-table-fill" fill="#ffffff" height="176" rx="6" width="198" x="1600" y="0"/>
+<path class="fill-header-fill" d="M1600 32V6Q1600 0 1606 0H1792Q1798 0 1798 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="1610" y="21.2">sales.orders</text>
+<path class="stroke-table-border" d="M1600 32H1798" stroke="#c4ccd8"/>
+<text class="fill-pk-badge" fill="#b46a0a" font-size="11" text-anchor="middle" x="1619" y="48.09">PK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1628" y="48.83">id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1788" y="48.15">BIGINT</text>
+<text class="fill-fk-badge" fill="#2563c8" font-size="11" text-anchor="middle" x="1619" y="72.09">FK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1628" y="72.83">user_id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1788" y="72.15">BIGINT</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1628" y="96.83">status</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1788" y="96.15">order_status</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1628" y="120.83">total</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1788" y="120.15">NUMERIC(12,2)</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1628" y="144.83">placed_at</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1788" y="144.15">TIMESTAMPTZ?</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1628" y="168.83">notes</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="1788" y="168.15">TEXT[]?</text>
+<path class="stroke-row-separator" d="M1601 56H1797M1601 80H1797M1601 104H1797M1601 128H1797M1601 152H1797" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="176" rx="6" stroke="#c4ccd8" width="198" x="1600" y="0"/>
+</g>
+<g class="table" id="t6">
+<rect class="fill-table-fill" fill="#ffffff" height="176" rx="6" width="214" x="1920" y="0"/>
+<path class="fill-header-fill" d="M1920 32V6Q1920 0 1926 0H2128Q2134 0 2134 6V32Z" fill="#e4e9f0"/>
+<text class="fill-title-text" fill="#111827" font-size="14" x="1930" y="21.2">sales.shipments</text>
+<path class="stroke-table-border" d="M1920 32H2134" stroke="#c4ccd8"/>
+<text class="fill-pk-badge" fill="#b46a0a" font-size="11" text-anchor="middle" x="1939" y="48.09">PK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1948" y="48.83">id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="2124" y="48.15">serial</text>
+<text class="fill-fk-badge" fill="#2563c8" font-size="11" text-anchor="middle" x="1939" y="72.09">FK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1948" y="72.83">order_id</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="2124" y="72.15">BIGINT</text>
+<text class="fill-fk-badge" fill="#2563c8" font-size="11" text-anchor="middle" x="1939" y="96.09">FK</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1948" y="96.83">line_no</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="2124" y="96.15">INTEGER</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1948" y="120.83">carrier</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="2124" y="120.15">TEXT</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1948" y="144.83">shipped_at</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="2124" y="144.15">TIMESTAMPTZ</text>
+<text class="fill-text" fill="#1f2937" font-size="13" x="1948" y="168.83">delivered_at</text>
+<text class="fill-type-text" fill="#6b7280" font-family="Hack, monospace" font-size="12" font-weight="400" text-anchor="end" x="2124" y="168.15">TIMESTAMPTZ?</text>
+<path class="stroke-row-separator" d="M1921 56H2133M1921 80H2133M1921 104H2133M1921 128H2133M1921 152H2133" stroke="#eef1f5"/>
+<rect class="stroke-table-border" fill="none" height="176" rx="6" stroke="#c4ccd8" width="214" x="1920" y="0"/>
+</g>
+</g>
+<g class="notes"/>
+</svg></div><aside id="details" aria-live="polite" hidden></aside></main>
+<footer><span>Made with SchemaHouse 0.0.0-test</span><details><summary>Licences</summary><p>Ubuntu Light (Ubuntu Font Licence 1.0)</p><pre>-------------------------------
+UBUNTU FONT LICENCE Version 1.0
+-------------------------------
+
+PREAMBLE
+This licence allows the licensed fonts to be used, studied, modified and
+redistributed freely. The fonts, including any derivative works, can be
+bundled, embedded, and redistributed provided the terms of this licence
+are met. The fonts and derivatives, however, cannot be released under
+any other licence. The requirement for fonts to remain under this
+licence does not require any document created using the fonts or their
+derivatives to be published under this licence, as long as the primary
+purpose of the document is not to be a vehicle for the distribution of
+the fonts.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this licence and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Original Version&quot; refers to the collection of Font Software components
+as received under this licence.
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to
+a new environment.
+
+&quot;Copyright Holder(s)&quot; refers to all individuals and companies who have a
+copyright ownership of the Font Software.
+
+&quot;Substantially Changed&quot; refers to Modified Versions which can be easily
+identified as dissimilar to the Font Software by users of the Font
+Software comparing the Original Version with the Modified Version.
+
+To &quot;Propagate&quot; a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy. Propagation includes copying,
+distribution (with or without modification and with or without charging
+a redistribution fee), making available to the public, and in some
+countries other activities as well.
+
+PERMISSION &amp; CONDITIONS
+This licence does not grant any rights under trademark law and all such
+rights are reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of the Font Software, to propagate the Font Software, subject to
+the below conditions:
+
+1) Each copy of the Font Software must contain the above copyright
+notice and this licence. These can be included either as stand-alone
+text files, human-readable headers or in the appropriate machine-
+readable metadata fields within text or binary files as long as those
+fields can be easily viewed by the user.
+
+2) The font name complies with the following:
+(a) The Original Version must retain its name, unmodified.
+(b) Modified Versions which are Substantially Changed must be renamed to
+avoid use of the name of the Original Version or similar names entirely.
+(c) Modified Versions which are not Substantially Changed must be
+renamed to both (i) retain the name of the Original Version and (ii) add
+additional naming elements to distinguish the Modified Version from the
+Original Version. The name of such Modified Versions must be the name of
+the Original Version, with &quot;derivative X&quot; where X represents the name of
+the new work, appended to that name.
+
+3) The name(s) of the Copyright Holder(s) and any contributor to the
+Font Software shall not be used to promote, endorse or advertise any
+Modified Version, except (i) as required by this licence, (ii) to
+acknowledge the contribution(s) of the Copyright Holder(s) or (iii) with
+their explicit written permission.
+
+4) The Font Software, modified or unmodified, in part or in whole, must
+be distributed entirely under this licence, and must not be distributed
+under any other licence. The requirement for fonts to remain under this
+licence does not affect any document created using the Font Software,
+except any version of the Font Software extracted from a document
+created using the Font Software may only be distributed under this
+licence.
+
+TERMINATION
+This licence becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
+DEALINGS IN THE FONT SOFTWARE.
+</pre><p>Hack (MIT License, Bitstream Vera License)</p><pre>The work in the Hack project is Copyright 2018 Source Foundry Authors and licensed under the MIT License
+
+The work in the DejaVu project was committed to the public domain.
+
+Bitstream Vera Sans Mono Copyright 2003 Bitstream Inc. and licensed under the Bitstream Vera License with Reserved Font Names &quot;Bitstream&quot; and &quot;Vera&quot;
+MIT License
+
+Copyright (c) 2018 Source Foundry Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+BITSTREAM VERA LICENSE
+
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying this license (&quot;Fonts&quot;) and associated documentation files (the &quot;Font Software&quot;), to reproduce and distribute the Font Software, including without limitation the rights to use, copy, merge, publish, distribute, and/or sell copies of the Font Software, and to permit persons to whom the Font Software is furnished to do so, subject to the following conditions:
+
+The above copyright and trademark notices and this permission notice shall be included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular the designs of glyphs or characters in the Fonts may be modified and additional glyphs or characters may be added to the Fonts, only if the fonts are renamed to names not containing either the words &quot;Bitstream&quot; or the word &quot;Vera&quot;.
+
+This License becomes null and void to the extent applicable to Fonts or Font Software that has been modified and is distributed under the &quot;Bitstream Vera&quot; names.
+
+The Font Software may be sold as part of a larger software package but no copy of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Except as contained in this notice, the names of Gnome, the Gnome Foundation, and Bitstream Inc., shall not be used in advertising or otherwise to promote the sale, use or other dealings in this Font Software without prior written authorization from the Gnome Foundation or Bitstream Inc., respectively. For further information, contact: fonts at gnome dot org.
+</pre></details></footer>
+<script type="application/json" id="sh-data">{"meta":{"title":"dbmate-postgres","dialect":"PostgreSQL","version":"0.0.0-test","build":{"last_unit":"20240105090600_index_orders_concurrently","executed":true,"stale":false,"stale_count":0,"history_rewritten":false}},"tables":[{"id":"t0","name":"public.AuditLog","schema":"public","table":"AuditLog","kind":"table","comment":null,"note":null,"collapsed":false,"rect":[0.0,0.0,192.0,152.0],"columns":[{"name":"Id","type":"bigserial","nullable":false,"default":null,"generated":null,"pk":true,"fk":false,"comment":null},{"name":"UserId","type":"BIGINT","nullable":true,"default":null,"generated":null,"pk":false,"fk":true,"comment":null},{"name":"Action","type":"TEXT","nullable":false,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"Payload","type":"JSONB","nullable":false,"default":"'{}'::JSONB","generated":null,"pk":false,"fk":false,"comment":null},{"name":"LoggedAt","type":"TIMESTAMPTZ","nullable":false,"default":"now()","generated":null,"pk":false,"fk":false,"comment":null}],"indexes":[{"name":"AuditLog_UserId_idx","columns":["UserId","LoggedAt DESC"],"unique":false,"method":"btree","predicate":null}],"uniques":[],"checks":[],"outgoing":[{"name":null,"table":"public.users","columns":["UserId"],"ref_columns":["id"],"on_delete":"SET NULL","on_update":null}],"incoming":[],"definition":null},{"id":"t1","name":"public.users","schema":"public","table":"users","kind":"table","comment":"Registered accounts.\nOne row per person.","note":null,"collapsed":false,"rect":[320.0,0.0,220.0,152.0],"columns":[{"name":"id","type":"BIGINT","nullable":false,"default":null,"generated":null,"pk":true,"fk":false,"comment":null},{"name":"email","type":"TEXT","nullable":false,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"display_name","type":"VARCHAR(80)","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":"Shown publicly; may be empty."},{"name":"is_admin","type":"BOOLEAN","nullable":false,"default":"false","generated":null,"pk":false,"fk":false,"comment":null},{"name":"created_at","type":"TIMESTAMPTZ","nullable":false,"default":"now()","generated":null,"pk":false,"fk":false,"comment":null}],"indexes":[{"name":"users_email_lower_idx","columns":["lower(email)"],"unique":true,"method":null,"predicate":null}],"uniques":[{"name":"users_email_key","columns":["email"]}],"checks":[{"name":"users_email_check","expression":"POSITION('@' IN email) \u003e 1"}],"outgoing":[],"incoming":[{"name":null,"table":"public.AuditLog","columns":["UserId"],"ref_columns":["id"],"on_delete":"SET NULL","on_update":null},{"name":null,"table":"sales.orders","columns":["user_id"],"ref_columns":["id"],"on_delete":null,"on_update":null}],"definition":null},{"id":"t2","name":"sales.daily_revenue","schema":"sales","table":"daily_revenue","kind":"materialized view","comment":null,"note":null,"collapsed":false,"rect":[640.0,0.0,160.0,80.0],"columns":[{"name":"day","type":"","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"revenue","type":"","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null}],"indexes":[{"name":"daily_revenue_day_idx","columns":["day"],"unique":true,"method":null,"predicate":null}],"uniques":[],"checks":[],"outgoing":[],"incoming":[],"definition":"SELECT date_trunc('day', placed_at) AS day, sum(total) AS revenue FROM sales.orders WHERE status \u003c\u003e 'cancelled' GROUP BY 1"},{"id":"t3","name":"sales.order_items","schema":"sales","table":"order_items","kind":"table","comment":null,"note":null,"collapsed":false,"rect":[960.0,0.0,211.0,176.0],"columns":[{"name":"order_id","type":"BIGINT","nullable":false,"default":null,"generated":null,"pk":true,"fk":true,"comment":null},{"name":"line_no","type":"INTEGER","nullable":false,"default":null,"generated":null,"pk":true,"fk":false,"comment":null},{"name":"product_sku","type":"VARCHAR(32)","nullable":false,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"quantity","type":"INTEGER","nullable":false,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"unit_price","type":"NUMERIC(12,2)","nullable":false,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"line_total","type":"NUMERIC(12,2)","nullable":true,"default":null,"generated":"quantity * unit_price","pk":false,"fk":false,"comment":"quantity * unit_price, kept by the database"}],"indexes":[],"uniques":[],"checks":[{"name":null,"expression":"quantity \u003e 0"}],"outgoing":[{"name":null,"table":"sales.orders","columns":["order_id"],"ref_columns":["id"],"on_delete":"CASCADE","on_update":null}],"incoming":[{"name":"shipments_item_fkey","table":"sales.shipments","columns":["order_id","line_no"],"ref_columns":["order_id","line_no"],"on_delete":"CASCADE","on_update":"RESTRICT"}],"definition":null},{"id":"t4","name":"sales.order_totals","schema":"sales","table":"order_totals","kind":"view","comment":null,"note":null,"collapsed":false,"rect":[1280.0,0.0,160.0,104.0],"columns":[{"name":"order_id","type":"BIGINT","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"user_id","type":"BIGINT","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"total","type":"","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null}],"indexes":[],"uniques":[],"checks":[],"outgoing":[],"incoming":[],"definition":"SELECT o.id AS order_id, o.user_id, sum(i.line_total) AS total FROM sales.orders o JOIN sales.order_items i ON i.order_id = o.id GROUP BY o.id, o.user_id"},{"id":"t5","name":"sales.orders","schema":"sales","table":"orders","kind":"table","comment":null,"note":null,"collapsed":false,"rect":[1600.0,0.0,198.0,176.0],"columns":[{"name":"id","type":"BIGINT","nullable":false,"default":null,"generated":null,"pk":true,"fk":false,"comment":null},{"name":"user_id","type":"BIGINT","nullable":false,"default":null,"generated":null,"pk":false,"fk":true,"comment":null},{"name":"status","type":"order_status","nullable":false,"default":"'pending'","generated":null,"pk":false,"fk":false,"comment":null},{"name":"total","type":"NUMERIC(12,2)","nullable":false,"default":"0","generated":null,"pk":false,"fk":false,"comment":null},{"name":"placed_at","type":"TIMESTAMPTZ","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"notes","type":"TEXT[]","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null}],"indexes":[{"name":"orders_placed_at_idx","columns":["placed_at"],"unique":false,"method":null,"predicate":null}],"uniques":[],"checks":[{"name":null,"expression":"total \u003e= 0"}],"outgoing":[{"name":null,"table":"public.users","columns":["user_id"],"ref_columns":["id"],"on_delete":null,"on_update":null}],"incoming":[{"name":null,"table":"sales.order_items","columns":["order_id"],"ref_columns":["id"],"on_delete":"CASCADE","on_update":null}],"definition":null},{"id":"t6","name":"sales.shipments","schema":"sales","table":"shipments","kind":"table","comment":null,"note":null,"collapsed":false,"rect":[1920.0,0.0,214.0,176.0],"columns":[{"name":"id","type":"serial","nullable":false,"default":null,"generated":null,"pk":true,"fk":false,"comment":null},{"name":"order_id","type":"BIGINT","nullable":false,"default":null,"generated":null,"pk":false,"fk":true,"comment":null},{"name":"line_no","type":"INTEGER","nullable":false,"default":null,"generated":null,"pk":false,"fk":true,"comment":null},{"name":"carrier","type":"TEXT","nullable":false,"default":null,"generated":null,"pk":false,"fk":false,"comment":null},{"name":"shipped_at","type":"TIMESTAMPTZ","nullable":false,"default":"now()","generated":null,"pk":false,"fk":false,"comment":null},{"name":"delivered_at","type":"TIMESTAMPTZ","nullable":true,"default":null,"generated":null,"pk":false,"fk":false,"comment":null}],"indexes":[{"name":"shipments_carrier_hash_idx","columns":["carrier"],"unique":false,"method":"hash","predicate":null},{"name":"shipments_pending_idx","columns":["shipped_at"],"unique":false,"method":null,"predicate":"delivered_at IS NULL"}],"uniques":[],"checks":[],"outgoing":[{"name":"shipments_item_fkey","table":"sales.order_items","columns":["order_id","line_no"],"ref_columns":["order_id","line_no"],"on_delete":"CASCADE","on_update":"RESTRICT"}],"incoming":[],"definition":null}]}</script>
+<script>/* viewer.js */</script>
+</body>
+</html>
