@@ -1,0 +1,31 @@
+---
+title: front matter
+---
+use { table } from './other.dbml'
+
+TablePartial base_template [headercolor: #ff0000] {
+  id int [pk]
+  created_at timestamp
+}
+
+Table products {
+  ~base_template
+  name varchar [not null]
+}
+
+Records products(name) {
+  'Widget'
+  'Gadget'
+}
+
+Note welcome {
+  'A sticky note { with a brace }'
+}
+
+DiagramView main {
+  Tables { products }
+}
+
+Table categories {
+  id int [pk]
+}

@@ -1,0 +1,3 @@
+# Throwaway placeholder values used when recording with the real tool and by
+# the parity harness (KTD13). Spring Boot properties are not read (A4).
+reporting_team = "analytics"

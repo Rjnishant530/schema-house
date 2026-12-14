@@ -1,0 +1,8 @@
+[environments.default]
+url = "jdbc:postgresql://localhost:5432/app"
+user = "app"
+schemas = ["app", "audit"]
+
+[flyway]
+locations = ["filesystem:sql"]
+defaultSchema = "app"

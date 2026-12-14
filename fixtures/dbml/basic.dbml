@@ -1,0 +1,96 @@
+// A shop schema exercising most DBML features.
+/* Block comments
+   span lines. */
+Project shop {
+  database_type: 'PostgreSQL'
+  Note: 'The shop database'
+}
+
+enum order_status {
+  created [note: 'Waiting to be processed']
+  shipped
+  "on hold"
+}
+
+enum billing.currency {
+  eur
+  usd
+}
+
+Table users as U [headercolor: #3498DB, note: 'People who buy things'] {
+  id bigint [pk, increment]
+  email varchar(255) [not null, unique, note: 'Login name']
+  "display name" "character varying" [null]
+  age int [default: 18, check: `age >= 0`]
+  ratio "double precision" [default: 0.5]
+  country char(2) [default: 'NL']
+  active boolean [default: true]
+  deleted_at timestamptz [default: null]
+  created_at timestamptz [not null, default: `now()`]
+  tags text[]
+}
+
+Table orders {
+  id int [primary key]
+  user_id bigint [not null, ref: > U.id]
+  status order_status [not null, default: 'created']
+  total "numeric(12, 2)"
+  currency billing.currency
+  placed_at timestamptz
+
+  Note {
+    '''
+    Orders placed by users.
+      Indented line.
+    It\'s escaped: \ done.
+    '''
+  }
+
+  indexes {
+    user_id [name: 'orders_user_idx']
+    (user_id, placed_at [desc]) [name: 'orders_user_placed_idx', type: btree]
+    `lower(status::text)` [name: 'orders_status_expr_idx', type: hash]
+    (status, `total * 2`) [unique, name: 'orders_status_total_key']
+    placed_at
+  }
+
+  checks {
+    `total >= 0` [name: 'orders_total_positive']
+    `placed_at is not null`
+  }
+}
+
+Table billing.invoices {
+  order_id int
+  line_no int
+  amount "numeric(12, 2)" [not null]
+
+  indexes {
+    (order_id, line_no) [pk, name: 'invoices_pkey']
+  }
+
+  constraints {
+    `amount > 0` [name: 'invoices_amount_positive']
+  }
+}
+
+Table billing.invoice_lines {
+  order_id int
+  line_no int
+  sku varchar
+}
+
+Table shipments {
+  id int [pk]
+  order_id int [unique]
+}
+
+Ref order_fk: shipments.order_id - orders.id [delete: cascade, update: no action]
+
+Ref: billing.invoices.order_id > orders.id [delete: restrict]
+
+Ref invoice_lines_fk {
+  billing.invoice_lines.(order_id, line_no) > billing.invoices.(order_id, line_no) [delete: set null, update: cascade]
+}
+
+Ref: orders.id < billing.invoice_lines.order_id [update: set default]

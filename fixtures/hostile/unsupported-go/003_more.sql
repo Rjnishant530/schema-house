@@ -1,0 +1,1 @@
+CREATE TABLE ledgers (id INTEGER PRIMARY KEY);

@@ -1,0 +1,5 @@
+CREATE TABLE ${table_prefix}products (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    sku VARCHAR(64) NOT NULL UNIQUE,
+    price_cents INT UNSIGNED NOT NULL
+) ENGINE=InnoDB;

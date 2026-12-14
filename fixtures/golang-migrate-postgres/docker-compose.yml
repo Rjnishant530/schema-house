@@ -1,0 +1,10 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: secret
+  migrate:
+    image: migrate/migrate:v4.18.1
+    environment:
+      DATABASE_URL: postgres://app:secret@db:5432/app?sslmode=disable
+    command: ["-path", "/migrations", "-database", "$DATABASE_URL", "up"]

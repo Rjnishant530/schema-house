@@ -1,0 +1,8 @@
+Table a {
+  id int [pk, note: 'never closed]
+  name text
+}
+
+Table b {
+  id int
+}

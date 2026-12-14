@@ -1,0 +1,7 @@
+Table a {
+  id int [pk]
+  b_id int [ref: > ghosts.id]
+}
+
+Ref: a.b_id > a.missing_column
+Ref: a.id <> a.b_id

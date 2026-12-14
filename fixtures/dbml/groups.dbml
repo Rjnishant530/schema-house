@@ -1,0 +1,31 @@
+Project crm {
+  database_type: 'mysql'
+}
+
+Table accounts [headerColor: #ABC] {
+  id int [pk]
+}
+
+Table contacts [headercolor: #00ff00] {
+  id int [pk]
+  account_id int
+}
+
+Table deals {
+  id int [pk]
+}
+
+Table notes_log {
+  id int [pk]
+}
+
+TableGroup sales [color: #FF0000, note: 'Sales team'] {
+  accounts
+  deals
+}
+
+TableGroup "Support Desk" {
+  contacts
+  notes_log
+  Note: 'Support tables'
+}

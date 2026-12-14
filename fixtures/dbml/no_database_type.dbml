@@ -1,0 +1,5 @@
+// No Project block: the dialect comes from the caller.
+Table items {
+  id integer [pk]
+  name text
+}
