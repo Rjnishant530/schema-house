@@ -22,8 +22,9 @@ use sh_model::Dialect;
 use sh_pipeline::{EngineFactory, EngineSettings};
 use sh_project::{
     AddedLog, BaseChoice, BaseError, BaseFacts, BuildInput, BuildMode, CancelToken, GitReadError,
-    GitReader, GitStatus, HeadFacts, HeadSide, OpenOptions, ProcessGitRunner, RefInfo, ReviewBase,
-    ReviewPaths, Staleness, UnavailableReason, UnknownReason, WatchConfig, build,
+    GitReader, GitStatus, HeadFacts, HeadSide, LocalBranch, OpenOptions, ProcessGitRunner, RefInfo,
+    ReviewBase, ReviewPaths, Staleness, UnavailableReason, UnknownReason, WatchConfig, Worktree,
+    build,
 };
 use sh_sources::Registry;
 use tokio::task::JoinHandle;
@@ -119,8 +120,9 @@ fn no_cli(provider: ProviderId) -> AiError {
 }
 
 /// Reads the git state of the SchemaHouse files for the git chip (R8,
-/// KTD8) and the commits that added migration files (schema history U8).
-/// Blocking: run it off the UI thread. Never writes to git.
+/// KTD8) and the commits that added migration files (schema history U8),
+/// and switches branch when the developer picks one in the chip. Blocking:
+/// run it off the UI thread. Never commits, fetches, pulls or pushes.
 pub trait GitProbe: Send + Sync {
     /// The status of `files` (relative to `project_root`). `repo_bound` is
     /// the opened project's repository root (or folder): a `git` binary
@@ -138,6 +140,18 @@ pub trait GitProbe: Send + Sync {
         _folders: &[String],
         _files: &[String],
     ) -> Result<AddedLog, GitReadError> {
+        Err(GitReadError::Unavailable(UnavailableReason::GitNotFound))
+    }
+
+    /// `git switch <branch>` in the worktree at `repo_bound`, through the
+    /// hardened reader (`sh_project::GitReader::switch_branch`). The default
+    /// has no git.
+    fn switch_branch(
+        &self,
+        _repo_bound: &Path,
+        _project_root: &Path,
+        _branch: &str,
+    ) -> Result<(), GitReadError> {
         Err(GitReadError::Unavailable(UnavailableReason::GitNotFound))
     }
 }
@@ -159,6 +173,21 @@ pub struct ReviewTarget {
 pub trait ReviewGit: Send + Sync {
     /// The base picker's refs (KTD4: branches, remote branches, tags).
     fn refs(&self, at: &ReviewTarget, cancel: &CancelToken) -> Result<Vec<RefInfo>, GitReadError>;
+
+    /// The git chip's branch list: local branches and the worktree each is
+    /// checked out in. On this trait because it shares the hardened reader.
+    fn branches(
+        &self,
+        at: &ReviewTarget,
+        cancel: &CancelToken,
+    ) -> Result<Vec<LocalBranch>, GitReadError>;
+
+    /// The git chip's worktree list, the main worktree first.
+    fn worktrees(
+        &self,
+        at: &ReviewTarget,
+        cancel: &CancelToken,
+    ) -> Result<Vec<Worktree>, GitReadError>;
 
     /// `choice` resolved to one commit, with the head facts (KTD5). The
     /// "base moved" check compares these with the pinned ones.
@@ -247,6 +276,16 @@ impl GitProbe for RealGit {
             sh_project::git_read::MAX_LOG_COMMITS,
         )
     }
+
+    fn switch_branch(
+        &self,
+        repo_bound: &Path,
+        project_root: &Path,
+        branch: &str,
+    ) -> Result<(), GitReadError> {
+        let runner = ProcessGitRunner::new(self.reader_git(repo_bound)?);
+        GitReader::open(&runner, repo_bound, project_root)?.switch_branch(branch)
+    }
 }
 
 /// A reader error from [`RealGit::with_reader`] for calls that only read
@@ -277,6 +316,26 @@ impl RealGit {
 impl ReviewGit for RealGit {
     fn refs(&self, at: &ReviewTarget, cancel: &CancelToken) -> Result<Vec<RefInfo>, GitReadError> {
         self.with_reader(at, cancel, |r| Ok(r.refs(sh_project::git_read::MAX_REFS)?))
+            .map_err(read_error)
+    }
+
+    fn branches(
+        &self,
+        at: &ReviewTarget,
+        cancel: &CancelToken,
+    ) -> Result<Vec<LocalBranch>, GitReadError> {
+        self.with_reader(at, cancel, |r| {
+            Ok(r.local_branches(sh_project::git_read::MAX_REFS)?)
+        })
+        .map_err(read_error)
+    }
+
+    fn worktrees(
+        &self,
+        at: &ReviewTarget,
+        cancel: &CancelToken,
+    ) -> Result<Vec<Worktree>, GitReadError> {
+        self.with_reader(at, cancel, |r| Ok(r.worktrees()?))
             .map_err(read_error)
     }
 
@@ -833,6 +892,11 @@ pub struct FakeGit {
     pub added: Arc<Mutex<Result<AddedLog, GitReadError>>>,
     /// Every `added_in` request, in order.
     pub requests: Arc<Mutex<Vec<AddedRequest>>>,
+    /// Every branch `switch_branch` was asked for, in order.
+    pub switches: Arc<Mutex<Vec<String>>>,
+    /// The answer of `switch_branch`; on success the status turns to that
+    /// branch, as a real switch would.
+    pub switch: Arc<Mutex<Result<(), GitReadError>>>,
 }
 
 impl FakeGit {
@@ -844,7 +908,17 @@ impl FakeGit {
                 UnavailableReason::GitNotFound,
             )))),
             requests: Arc::default(),
+            switches: Arc::default(),
+            switch: Arc::new(Mutex::new(Ok(()))),
         }
+    }
+
+    pub fn set_switch(&self, result: Result<(), GitReadError>) {
+        *self.switch.lock().expect("lock") = result;
+    }
+
+    pub fn switches(&self) -> Vec<String> {
+        self.switches.lock().expect("lock").clone()
     }
 
     pub fn set_added(&self, result: Result<AddedLog, GitReadError>) {
@@ -888,12 +962,25 @@ impl GitProbe for FakeGit {
             .push((folders.to_vec(), files.to_vec()));
         self.added.lock().expect("lock").clone()
     }
+
+    fn switch_branch(&self, _bound: &Path, _root: &Path, branch: &str) -> Result<(), GitReadError> {
+        self.switches.lock().expect("lock").push(branch.to_owned());
+        let result = self.switch.lock().expect("lock").clone();
+        if result.is_ok()
+            && let GitStatus::Repo(repo) = &mut *self.status.lock().expect("lock")
+        {
+            repo.head = sh_project::GitHead::Branch(branch.to_owned());
+        }
+        result
+    }
 }
 
 /// One [`ReviewGit`] operation of the [`FakeReviewGit`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ReviewOp {
     Refs,
+    Branches,
+    Worktrees,
     Resolve,
     Load,
     Staleness,
@@ -903,6 +990,8 @@ pub enum ReviewOp {
 #[derive(Debug, Clone)]
 pub struct FakeReviewAnswers {
     pub refs: Result<Vec<RefInfo>, GitReadError>,
+    pub branches: Result<Vec<LocalBranch>, GitReadError>,
+    pub worktrees: Result<Vec<Worktree>, GitReadError>,
     pub load: Result<ReviewBase, BaseError>,
     /// `None`: the facts of `load`'s answer (the base has not moved).
     pub resolve: Option<Result<(BaseFacts, HeadFacts), BaseError>>,
@@ -914,6 +1003,8 @@ impl Default for FakeReviewAnswers {
         let missing = GitReadError::Unavailable(UnavailableReason::GitNotFound);
         FakeReviewAnswers {
             refs: Err(missing.clone()),
+            branches: Err(missing.clone()),
+            worktrees: Err(missing.clone()),
             load: Err(BaseError::Git(missing)),
             resolve: None,
             staleness: Staleness::NotChecked {
@@ -951,6 +1042,14 @@ impl FakeReviewGit {
 
     pub fn set_refs(&self, refs: Result<Vec<RefInfo>, GitReadError>) {
         self.answers().refs = refs;
+    }
+
+    pub fn set_branches(&self, branches: Result<Vec<LocalBranch>, GitReadError>) {
+        self.answers().branches = branches;
+    }
+
+    pub fn set_worktrees(&self, worktrees: Result<Vec<Worktree>, GitReadError>) {
+        self.answers().worktrees = worktrees;
     }
 
     pub fn set_load(&self, load: Result<ReviewBase, BaseError>) {
@@ -1027,6 +1126,28 @@ impl ReviewGit for FakeReviewGit {
             return Err(GitReadError::Cancelled);
         }
         self.answers().refs.clone()
+    }
+
+    fn branches(
+        &self,
+        _at: &ReviewTarget,
+        cancel: &CancelToken,
+    ) -> Result<Vec<LocalBranch>, GitReadError> {
+        if !self.enter(ReviewOp::Branches, None, cancel) {
+            return Err(GitReadError::Cancelled);
+        }
+        self.answers().branches.clone()
+    }
+
+    fn worktrees(
+        &self,
+        _at: &ReviewTarget,
+        cancel: &CancelToken,
+    ) -> Result<Vec<Worktree>, GitReadError> {
+        if !self.enter(ReviewOp::Worktrees, None, cancel) {
+            return Err(GitReadError::Cancelled);
+        }
+        self.answers().worktrees.clone()
     }
 
     fn resolve(
