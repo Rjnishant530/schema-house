@@ -15,14 +15,19 @@ use eframe::egui;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use schemahouse::app::actions::UiAction;
-use schemahouse::app::git_chip::{COPY_COMMAND, READ_ONLY_NOTE};
+use schemahouse::app::git_chip::{
+    BranchList, BranchPlace, COPY_COMMAND, Places, READ_ONLY_NOTE, SWITCH_NOTE,
+};
 use schemahouse::app::prefs::Prefs;
-use schemahouse::app::services::{FakeGit, RealGit, RecordingBuildRunner, Services};
+use schemahouse::app::services::{
+    FakeGit, FakeReviewGit, RealGit, RecordingBuildRunner, ReviewOp, Services,
+};
 use schemahouse::app::state::AppState;
 use schemahouse::app::{AppEvent, SchemaHouseApp};
 use sh_engine::EngineStatus;
 use sh_project::{
-    FileState, FileStatus, GitHead, GitStatus, OpenOptions, RepoStatus, UnknownReason,
+    Checkout, FileState, FileStatus, GitHead, GitReadError, GitStatus, LocalBranch, OpenOptions,
+    RepoStatus, UnavailableReason, UnknownReason, Worktree, WorktreeHead,
 };
 
 const WAIT: Duration = Duration::from_secs(60);
@@ -371,6 +376,242 @@ fn gaining_window_focus_refreshes_once() {
     );
     h.run_steps(3);
     assert_eq!(h.state().state.git.jobs_started(), jobs + 1, "only once");
+}
+
+fn branch(name: &str, checkout: Checkout) -> LocalBranch {
+    LocalBranch {
+        name: name.into(),
+        checkout,
+    }
+}
+
+fn worktree(path: &Path, head: WorktreeHead, prunable: bool) -> Worktree {
+    Worktree {
+        path: path.to_path_buf(),
+        head,
+        prunable,
+    }
+}
+
+/// Waits for the popover's lists to be read.
+fn wait_for_lists(h: &mut Harness<'_, SchemaHouseApp>) {
+    let s = &mut h.state_mut().state;
+    assert!(s.run_until(WAIT, |s| !matches!(
+        s.git_branches(),
+        None | Some(BranchList::Loading)
+    )));
+    h.run();
+}
+
+/// Opens the fixture with `git` for the status and switches and `review`
+/// answering the lists (`setup` gets the repository root as the app sees
+/// it), clicks the chip and waits for the lists.
+fn open_branches(
+    rt: &tokio::runtime::Runtime,
+    git: &FakeGit,
+    review: &FakeReviewGit,
+    setup: impl FnOnce(&Path, &FakeReviewGit),
+) -> (tempfile::TempDir, PathBuf, Harness<'static, SchemaHouseApp>) {
+    let (tmp, root, mut h) = open_with(rt, Arc::new(git.clone()), true);
+    setup(&root, review);
+    h.state_mut().state.services.review_git = Arc::new(review.clone());
+    click_chip(&mut h, "Git branch main, SchemaHouse files committed");
+    wait_for_lists(&mut h);
+    (tmp, root, h)
+}
+
+fn committed() -> FakeGit {
+    FakeGit::new(repo(main_branch(), [FileState::Committed; 3]))
+}
+
+fn places(h: &Harness<'_, SchemaHouseApp>) -> Places {
+    let Some(BranchList::Ready(p)) = h.state().state.git_branches() else {
+        panic!("no lists");
+    };
+    p.clone()
+}
+
+fn place_of(h: &Harness<'_, SchemaHouseApp>, name: &str) -> BranchPlace {
+    places(h)
+        .branches
+        .into_iter()
+        .find(|r| r.name == name)
+        .unwrap()
+        .place
+}
+
+#[test]
+fn clicking_a_free_branch_switches_this_worktree() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let git = committed();
+    let review = FakeReviewGit::default();
+    let (_tmp, _root, mut h) = open_branches(&rt, &git, &review, |root, r| {
+        r.set_branches(Ok(vec![
+            branch("feature/login", Checkout::Free),
+            branch("main", Checkout::Local(root.to_path_buf())),
+        ]));
+    });
+    assert!(
+        h.state()
+            .state
+            .action_log()
+            .contains(&UiAction::ListBranches),
+        "opening the popover reads the lists"
+    );
+    assert_eq!(review.calls(ReviewOp::Branches), 1);
+    assert_eq!(review.calls(ReviewOp::Worktrees), 1);
+    assert_eq!(place_of(&h, "main"), BranchPlace::Here);
+    h.get_by_label("main, current branch");
+    h.get_by_label(SWITCH_NOTE);
+    h.get_by_label("Switch to feature/login").click();
+    h.run();
+    let s = &mut h.state_mut().state;
+    assert!(
+        s.action_log()
+            .contains(&UiAction::SwitchBranch("feature/login".into()))
+    );
+    assert!(s.run_until(WAIT, |s| {
+        s.git_switching().is_none()
+            && s.git_repo()
+                .is_some_and(|r| r.head.name() == "feature/login")
+    }));
+    assert_eq!(git.switches(), ["feature/login"]);
+    assert_eq!(s.git_switch_error(), None);
+    assert_eq!(
+        review.calls(ReviewOp::Branches),
+        2,
+        "the lists are read again after a switch"
+    );
+    h.run();
+    h.get_by_label_contains("Git branch feature/login");
+}
+
+#[test]
+fn a_refused_switch_says_why() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let git = committed();
+    git.set_switch(Err(GitReadError::Failed(
+        "switch failed: error: Your local changes would be overwritten by checkout".into(),
+    )));
+    let review = FakeReviewGit::default();
+    let (_tmp, _root, mut h) = open_branches(&rt, &git, &review, |_, r| {
+        r.set_branches(Ok(vec![branch("side", Checkout::Free)]));
+    });
+    h.get_by_label("Switch to side").click();
+    h.run();
+    let s = &mut h.state_mut().state;
+    assert!(s.run_until(WAIT, |s| s.git_switch_error().is_some()));
+    h.run();
+    h.get_by_label_contains("Could not switch to side");
+    h.get_by_label_contains("would be overwritten");
+    h.get_by_label("Git branch main, SchemaHouse files committed");
+}
+
+#[test]
+fn worktrees_are_listed_and_another_one_opens() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let git = committed();
+    let review = FakeReviewGit::default();
+    let other = tempfile::tempdir().unwrap();
+    let wt = other.path().join("api");
+    std::fs::create_dir_all(&wt).unwrap();
+    let gone = other.path().join("gone");
+    let (_tmp, _root, mut h) = open_branches(&rt, &git, &review, |root, r| {
+        r.set_branches(Ok(vec![
+            branch("feature/api", Checkout::Local(wt.clone())),
+            branch("main", Checkout::Local(root.to_path_buf())),
+            branch("old", Checkout::Local(gone.clone())),
+            branch("far", Checkout::Network),
+        ]));
+        r.set_worktrees(Ok(vec![
+            worktree(root, WorktreeHead::Branch("main".into()), false),
+            worktree(&wt, WorktreeHead::Branch("feature/api".into()), false),
+            worktree(&gone, WorktreeHead::Branch("old".into()), true),
+        ]));
+    });
+    let rows = places(&h).worktrees.unwrap();
+    assert_eq!(
+        rows.iter().map(|w| (w.here, w.gone)).collect::<Vec<_>>(),
+        [(true, false), (false, false), (false, true)]
+    );
+    assert_eq!(
+        place_of(&h, "feature/api"),
+        BranchPlace::Worktree(wt.clone())
+    );
+    assert_eq!(place_of(&h, "old"), BranchPlace::Gone(gone.clone()));
+    assert_eq!(place_of(&h, "far"), BranchPlace::Network);
+    h.get_by_label_contains(", current worktree, main");
+    h.get_by_label("far, checked out in another worktree");
+    assert!(h.query_by_label("Switch to feature/api").is_none());
+    // A gone worktree copies the prune command.
+    h.get_by_label("Copy git worktree prune for old").click();
+    h.run();
+    h.get_by_label("Copied git worktree prune for old");
+    // Another worktree opens the same project folder there.
+    h.get_by_label_contains("Open worktree").click();
+    h.run();
+    assert!(
+        h.state()
+            .state
+            .action_log()
+            .contains(&UiAction::OpenPath(wt.join("db/migrations/"))),
+    );
+    assert!(git.switches().is_empty(), "nothing was switched");
+}
+
+#[test]
+fn a_failed_worktree_read_still_lists_the_branches() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let git = committed();
+    let review = FakeReviewGit::default();
+    let (_tmp, _root, h) = open_branches(&rt, &git, &review, |_, r| {
+        r.set_branches(Ok(vec![branch("side", Checkout::Free)]));
+        r.set_worktrees(Err(GitReadError::Failed(
+            "a worktree is recorded on a network path".into(),
+        )));
+    });
+    h.get_by_label_contains("The worktrees could not be read");
+    h.get_by_label("Switch to side");
+}
+
+#[test]
+fn a_failed_branch_read_says_why() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let git = committed();
+    let review = FakeReviewGit::default();
+    let (_tmp, _root, h) = open_branches(&rt, &git, &review, |_, r| {
+        r.set_branches(Err(GitReadError::Unavailable(
+            UnavailableReason::GitNotFound,
+        )));
+    });
+    h.get_by_label_contains("The branches could not be read");
+    assert!(h.query_by_label(SWITCH_NOTE).is_none());
+}
+
+#[test]
+fn closing_the_workspace_clears_the_lists() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let git = committed();
+    let review = FakeReviewGit::default();
+    let (_tmp, _root, mut h) = open_branches(&rt, &git, &review, |_, r| {
+        r.set_branches(Ok(vec![branch("main", Checkout::Free)]));
+    });
+    let id = workspace_id(&h);
+    let s = &mut h.state_mut().state;
+    s.git.clear();
+    assert_eq!(s.git_branches(), None);
+    // Late results for another workspace are dropped.
+    s.handle_event(AppEvent::GitBranches {
+        workspace: id + 1000,
+        places: Err(GitReadError::NotFound),
+    });
+    s.handle_event(AppEvent::BranchSwitched {
+        workspace: id + 1000,
+        branch: "other".into(),
+        result: Err(GitReadError::NotFound),
+    });
+    assert_eq!(s.git_branches(), None);
+    assert_eq!(s.git_switch_error(), None);
 }
 
 fn git_available() -> bool {

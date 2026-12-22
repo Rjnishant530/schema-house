@@ -1621,6 +1621,12 @@ impl AppState {
                 Err(e) => self.toast(format!("Arrange failed: {e}")),
             },
             AppEvent::Git { workspace, status } => self.on_git_status(workspace, status),
+            AppEvent::GitBranches { workspace, places } => self.on_git_branches(workspace, places),
+            AppEvent::BranchSwitched {
+                workspace,
+                branch,
+                result,
+            } => self.on_branch_switched(workspace, branch, result),
             AppEvent::Provenance { job, result, .. } => self.on_provenance(job, result),
             AppEvent::Commits { job, result, .. } => self.on_commits(job, result),
             AppEvent::LintChecked {

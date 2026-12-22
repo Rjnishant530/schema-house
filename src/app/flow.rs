@@ -542,6 +542,8 @@ impl AppState {
             | UiAction::SetAiExperimental(..)) => self.dispatch_ai(a),
             UiAction::OpenExport => self.open_export(),
             UiAction::RefreshGit => self.refresh_git(),
+            UiAction::ListBranches => self.list_branches(),
+            UiAction::SwitchBranch(b) => self.switch_branch(b),
             UiAction::ToggleAiPanel => self.toggle_ai_panel(),
             UiAction::ZoomIn => self.canvas_requests.push(CanvasRequest::ZoomIn),
             UiAction::ZoomOut => self.canvas_requests.push(CanvasRequest::ZoomOut),
