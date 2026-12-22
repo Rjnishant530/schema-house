@@ -249,6 +249,16 @@ impl GitProbe for RealGit {
     }
 }
 
+/// A reader error from [`RealGit::with_reader`] for calls that only read
+/// refs: opening the reader is the only other way they fail.
+fn read_error(e: BaseError) -> GitReadError {
+    match e {
+        BaseError::Git(e) => e,
+        BaseError::NotLocal { .. } => GitReadError::NotLocal,
+        e => GitReadError::Failed(e.to_string()),
+    }
+}
+
 impl RealGit {
     /// A hardened reader for `at`, cancelled by `cancel`, handed to `f`.
     fn with_reader<T>(
@@ -267,11 +277,7 @@ impl RealGit {
 impl ReviewGit for RealGit {
     fn refs(&self, at: &ReviewTarget, cancel: &CancelToken) -> Result<Vec<RefInfo>, GitReadError> {
         self.with_reader(at, cancel, |r| Ok(r.refs(sh_project::git_read::MAX_REFS)?))
-            .map_err(|e| match e {
-                BaseError::Git(e) => e,
-                BaseError::NotLocal { .. } => GitReadError::NotLocal,
-                e => GitReadError::Failed(e.to_string()),
-            })
+            .map_err(read_error)
     }
 
     fn resolve(
