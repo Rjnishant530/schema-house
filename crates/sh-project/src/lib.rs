@@ -65,8 +65,9 @@ pub use git::{
     UnknownReason, git_add_command, git_status, git_status_with, is_copy_safe_path,
 };
 pub use git_read::{
-    AddedCommit, AddedLog, BlobRead, DirRead, FullRefName, GitReadError, GitReader, HeadInfo,
-    MergeBase, Oid, RefInfo, RefKind, TreeEntry, TreeEntryKind, TypedRef, UnavailableReason,
+    AddedCommit, AddedLog, BlobRead, Checkout, DirRead, FullRefName, GitReadError, GitReader,
+    HeadInfo, LocalBranch, MergeBase, Oid, RefInfo, RefKind, TreeEntry, TreeEntryKind, TypedRef,
+    UnavailableReason, Worktree, WorktreeHead,
 };
 pub use persist::{
     FileLoad, MirrorResult, ParseOnlyPolicy, ProjectFiles, SaveReport, SnapshotSave,

@@ -1,10 +1,12 @@
-//! Hardened read-only git reader (migration-review plan KTD1 to KTD4, KTD6).
+//! Hardened git reader (migration-review plan KTD1 to KTD4, KTD6).
 //!
 //! Answers read-only questions about any commit of the opened repository:
-//! resolve a ref, find the default branch, list refs, merge-base, shallow
-//! check, read blobs and directories at a commit, and find the commit that
-//! added each file of a folder. It never checks out, fetches or writes, and
-//! never runs a program the repository's configuration names: every
+//! resolve a ref, find the default branch, list refs, branches and
+//! worktrees, merge-base, shallow check, read blobs and directories at a
+//! commit, and find the commit that added each file of a folder. Its one
+//! write is [`GitReader::switch_branch`] (the git chip): it checks out a
+//! local branch and never commits, fetches, pulls or pushes. It never runs
+//! a program the repository's configuration names: every
 //! invocation carries the chip's hardening ([`crate::git`] module threat
 //! model), and [`GitReader::open`] runs the same network-path pre-flight and
 //! discovery ceiling.
@@ -444,12 +446,75 @@ pub struct GitReader<'a> {
     cwd: PathBuf,
     ceiling: Option<PathBuf>,
     prefix: String,
+    /// `--git-common-dir`, checked local: where the worktree records live.
+    common_dir: PathBuf,
     cancel: Option<CancelToken>,
 }
 
 /// The `for-each-ref` format every ref query uses (never `%(signature)`).
 const REF_FORMAT: &str = "--format=%(refname)%00%(symref)%00%(objectname)%00%(objecttype)\
                           %00%(*objectname)%00%(*objecttype)";
+
+/// The `for-each-ref` format of [`GitReader::local_branches`]. Each field
+/// ends in NUL, so a worktree path holding a newline still parses.
+const BRANCH_FORMAT: &str = "--format=%(refname)%00%(worktreepath)%00";
+
+/// A local branch and where it is checked out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocalBranch {
+    /// The name without `refs/heads/`.
+    pub name: String,
+    pub checkout: Checkout,
+}
+
+/// Where a local branch is checked out. Git refuses `git switch` to a
+/// branch another worktree has checked out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Checkout {
+    /// In no worktree.
+    Free,
+    /// In the worktree at this path (this one or another; the caller
+    /// compares it with the repository root).
+    Local(PathBuf),
+    /// In a worktree git records on a network path. The path is never
+    /// returned, so nothing can open it (see the module threat model).
+    Network,
+}
+
+/// A worktree of the repository, from `git worktree list`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Worktree {
+    pub path: PathBuf,
+    pub head: WorktreeHead,
+    /// Its folder is gone; `git worktree prune` forgets it.
+    pub prunable: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WorktreeHead {
+    /// The branch name without `refs/heads/`.
+    Branch(String),
+    /// The short id of the detached commit.
+    Detached(String),
+    /// The main worktree of a bare repository (no checkout).
+    Bare,
+}
+
+/// `core.hooksPath` for [`GitReader::switch_branch`]: a path that cannot
+/// exist (`/dev/null` and Windows' `nul` are not directories), so git finds
+/// no hook to run.
+const NO_HOOKS: &str = if cfg!(windows) {
+    "core.hooksPath=nul/no-hooks"
+} else {
+    "core.hooksPath=/dev/null/no-hooks"
+};
+
+/// A checkout writes every changed file of the working tree: far slower
+/// than a metadata read on a large repository.
+const SWITCH_LIMITS: GitLimits = GitLimits {
+    timeout: Duration::from_secs(120),
+    max_output: 1 << 20,
+};
 
 /// One `for-each-ref` record.
 struct RawRef {
@@ -476,6 +541,7 @@ impl<'a> GitReader<'a> {
             cwd: scope.project.clone(),
             ceiling: scope.ceiling().map(Path::to_path_buf),
             prefix: String::new(),
+            common_dir: PathBuf::new(),
             cancel: None,
         };
         let config = reader.run(
@@ -495,6 +561,7 @@ impl<'a> GitReader<'a> {
         scope.check_located(&located).map_err(refusal_error)?;
         reader.cwd = scope.bound;
         reader.prefix = located.prefix;
+        reader.common_dir = PathBuf::from(located.common_dir);
         Ok(reader)
     }
 
@@ -600,6 +667,97 @@ impl<'a> GitReader<'a> {
                 })
             })
             .collect())
+    }
+
+    /// Local branches in refname order, at most `limit`, each with the
+    /// worktree it is checked out in (`%(worktreepath)`, which reads
+    /// `<commondir>/worktrees/*/gitdir` as text and opens no worktree).
+    pub fn local_branches(&self, limit: usize) -> Result<Vec<LocalBranch>, GitReadError> {
+        let count = format!("--count={limit}");
+        let sub = [
+            "for-each-ref",
+            BRANCH_FORMAT,
+            &count,
+            "--end-of-options",
+            "refs/heads",
+        ];
+        let out = self.run_whole(&sub, None, &[0], METADATA_LIMITS)?;
+        parse_branches(&out.stdout)
+    }
+
+    /// Every worktree, the main one first. `worktree list` checks that
+    /// each recorded folder exists, so the records
+    /// (`<commondir>/worktrees/*/gitdir`) are read first and a network path
+    /// in any of them refuses the whole list before git runs (see the
+    /// threat model in [`crate::git`]).
+    pub fn worktrees(&self) -> Result<Vec<Worktree>, GitReadError> {
+        let records = self.common_dir.join("worktrees");
+        if let Ok(entries) = std::fs::read_dir(&records) {
+            for entry in entries {
+                let gitdir = entry
+                    .map_err(|e| failed(format!("the worktree records could not be read: {e}")))?
+                    .path()
+                    .join("gitdir");
+                if !gitdir.is_file() {
+                    continue;
+                }
+                let target = crate::git::read_metadata_file(&gitdir)
+                    .map_err(|_| failed("a worktree record could not be read"))?;
+                if crate::git::is_network_path(target.trim()) {
+                    return Err(failed(
+                        "a worktree is recorded on a network path, which SchemaHouse does not read",
+                    ));
+                }
+            }
+        }
+        let out = self.run_whole(
+            &["worktree", "list", "--porcelain", "-z"],
+            None,
+            &[0],
+            METADATA_LIMITS,
+        )?;
+        parse_worktrees(&out.stdout)
+    }
+
+    /// `git switch` to the local branch `name` in this worktree: the one
+    /// call of this reader that writes (the working tree and HEAD, never
+    /// history). On top of the hardening of every call, hooks are pointed
+    /// at a folder that cannot exist, submodules are not touched, and
+    /// `--no-guess` never creates a branch from a remote. Git refuses when
+    /// local changes would be overwritten or another worktree has the
+    /// branch; its first error line is returned.
+    pub fn switch_branch(&self, name: &str) -> Result<(), GitReadError> {
+        if FullRefName::parse(&format!("refs/heads/{name}")).is_none() {
+            return Err(GitReadError::InvalidRef(format!(
+                "{name} is not a branch name"
+            )));
+        }
+        let args = hardened_args(&[
+            "-c",
+            NO_HOOKS,
+            "-c",
+            "submodule.recurse=false",
+            "switch",
+            "--no-guess",
+            "--no-recurse-submodules",
+            "--end-of-options",
+            name,
+        ]);
+        let out = self
+            .runner
+            .run(&GitInvocation {
+                cwd: &self.cwd,
+                args: &args,
+                stdin: None,
+                limits: SWITCH_LIMITS,
+                cancel: self.cancel.as_ref(),
+                ceiling: self.ceiling.as_deref(),
+            })
+            .map_err(run_error)?;
+        match out.code {
+            Some(0) => Ok(()),
+            _ => Err(classify_failure("switch", &out.stderr)),
+        }
     }
 
     /// The commit a listed ref peels to.
@@ -1073,6 +1231,83 @@ fn parse_refs(stdout: &[u8]) -> Result<Vec<RawRef>, GitReadError> {
     Ok(refs)
 }
 
+/// `BRANCH_FORMAT` records: `<refname> NUL <worktreepath> NUL LF`. Split
+/// on NUL, every name after the first starts with the previous record's LF.
+/// Names that are not UTF-8 or not under `refs/heads/` are skipped, like
+/// [`parse_refs`]; a worktree path that is not UTF-8 counts as checked out
+/// with no usable path, so it is reported as [`Checkout::Network`] (never
+/// offered to open).
+fn parse_branches(stdout: &[u8]) -> Result<Vec<LocalBranch>, GitReadError> {
+    let mut fields = stdout.split(|b| *b == 0);
+    let mut branches = Vec::new();
+    while let Some(name) = fields.next() {
+        let name = name.strip_prefix(b"\n").unwrap_or(name);
+        if name.is_empty() {
+            break;
+        }
+        let Some(path) = fields.next() else {
+            return Err(failed("for-each-ref printed an unexpected record"));
+        };
+        let Some(full) = std::str::from_utf8(name).ok().and_then(FullRefName::parse) else {
+            continue;
+        };
+        let Some(short) = full.as_str().strip_prefix("refs/heads/") else {
+            continue;
+        };
+        let checkout = match std::str::from_utf8(path) {
+            Ok("") => Checkout::Free,
+            Ok(p) if !crate::git::is_network_path(p) => Checkout::Local(PathBuf::from(p)),
+            _ => Checkout::Network,
+        };
+        branches.push(LocalBranch {
+            name: short.to_owned(),
+            checkout,
+        });
+    }
+    Ok(branches)
+}
+
+/// `worktree list --porcelain -z`: NUL-terminated `key[ value]` fields, an
+/// empty field ending each record. Lines git may add later are ignored.
+fn parse_worktrees(stdout: &[u8]) -> Result<Vec<Worktree>, GitReadError> {
+    let mut worktrees = Vec::new();
+    let mut fields = stdout.split(|b| *b == 0).peekable();
+    while fields.peek().is_some_and(|f| !f.is_empty()) {
+        let mut path = None;
+        let mut head = None;
+        let mut detached_at = None;
+        let mut prunable = false;
+        for field in fields.by_ref() {
+            if field.is_empty() {
+                break;
+            }
+            let text = String::from_utf8_lossy(field);
+            let (key, value) = text.split_once(' ').unwrap_or((&text, ""));
+            match key {
+                "worktree" => path = Some(PathBuf::from(value)),
+                "HEAD" => detached_at = Oid::parse(value).map(|o| o.short().to_owned()),
+                "branch" => {
+                    let name = value.strip_prefix("refs/heads/").unwrap_or(value);
+                    head = Some(WorktreeHead::Branch(name.to_owned()));
+                }
+                "bare" => head = Some(WorktreeHead::Bare),
+                "prunable" => prunable = true,
+                _ => {}
+            }
+        }
+        let path = path.ok_or_else(|| failed("worktree list printed an unexpected record"))?;
+        let head = head
+            .or_else(|| detached_at.map(WorktreeHead::Detached))
+            .ok_or_else(|| failed("worktree list printed a record without a HEAD"))?;
+        worktrees.push(Worktree {
+            path,
+            head,
+            prunable,
+        });
+    }
+    Ok(worktrees)
+}
+
 struct LsTreeEntry {
     mode: String,
     kind: TreeEntryKind,
@@ -1262,6 +1497,77 @@ fn parse_log(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn worktree_records_parse() {
+        let id = "a1".repeat(20);
+        let out = format!(
+            "worktree /r\0HEAD {id}\0branch refs/heads/main\0\0\
+             worktree /w/x\0HEAD {id}\0detached\0locked why\0\0\
+             worktree /w/gone\0HEAD {id}\0branch refs/heads/old\0prunable gitdir file points to non-existent location\0\0"
+        );
+        let got = parse_worktrees(out.as_bytes()).unwrap();
+        assert_eq!(
+            got,
+            [
+                Worktree {
+                    path: "/r".into(),
+                    head: WorktreeHead::Branch("main".into()),
+                    prunable: false,
+                },
+                Worktree {
+                    path: "/w/x".into(),
+                    head: WorktreeHead::Detached("a1a1a1a1a1a1".into()),
+                    prunable: false,
+                },
+                Worktree {
+                    path: "/w/gone".into(),
+                    head: WorktreeHead::Branch("old".into()),
+                    prunable: true,
+                },
+            ]
+        );
+        assert_eq!(
+            parse_worktrees(b"worktree /b\0bare\0\0").unwrap()[0].head,
+            WorktreeHead::Bare
+        );
+        assert_eq!(parse_worktrees(b"").unwrap(), []);
+        assert!(parse_worktrees(b"HEAD x\0\0").is_err());
+    }
+
+    #[test]
+    fn branch_records_carry_their_worktree() {
+        let out = b"refs/heads/a\0\0\nrefs/heads/b\0/w/b\0\nrefs/heads/c\0/w/new\nline\0\n\
+refs/heads/d\0\\\\server\\share\0\nrefs/heads/e\0\xff\0\n";
+        let got = parse_branches(out).unwrap();
+        assert_eq!(
+            got,
+            [
+                LocalBranch {
+                    name: "a".into(),
+                    checkout: Checkout::Free
+                },
+                LocalBranch {
+                    name: "b".into(),
+                    checkout: Checkout::Local("/w/b".into())
+                },
+                LocalBranch {
+                    name: "c".into(),
+                    checkout: Checkout::Local("/w/new\nline".into())
+                },
+                LocalBranch {
+                    name: "d".into(),
+                    checkout: Checkout::Network
+                },
+                LocalBranch {
+                    name: "e".into(),
+                    checkout: Checkout::Network
+                },
+            ]
+        );
+        assert_eq!(parse_branches(b"").unwrap(), []);
+        assert!(parse_branches(b"refs/heads/a").is_err());
+    }
 
     #[test]
     fn short_ids_are_twelve_characters() {
