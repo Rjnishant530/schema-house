@@ -109,6 +109,23 @@
 //!   `GIT_ALLOW_PROTOCOL`. User-owned config (`GIT_CONFIG_GLOBAL`,
 //!   `GIT_CONFIG_SYSTEM`, `GIT_CONFIG_NOSYSTEM`) is left alone.
 //!
+//! - Worktree paths: the reader's `for-each-ref --format=%(worktreepath)`
+//!   (the git chip's branch list) reads `<commondir>/worktrees/*/gitdir`
+//!   as text, so a repository can name any path there. A network path is
+//!   never returned ([`crate::Checkout::Network`]); a local one is only
+//!   shown, or opened as a project when the developer clicks it.
+//!   `worktree list` goes further and checks that each recorded folder
+//!   exists, so [`crate::GitReader::worktrees`] reads every record in Rust
+//!   first and refuses the list if one names a network path.
+//! - The one write, [`crate::GitReader::switch_branch`] (the developer
+//!   clicks a branch): a checkout runs `post-checkout`, smudge filters and
+//!   submodule updates. `core.hooksPath` points at a folder that cannot
+//!   exist, `submodule.recurse=false` and `--no-recurse-submodules` keep
+//!   submodules out, and the local filter-driver refusal at open means only
+//!   filters from the developer's own config (git-lfs, say) can run. Lazy
+//!   fetch stays off, so a missing object fails the switch instead of
+//!   fetching. It never commits, fetches, pulls or pushes.
+//!
 //! Not needed for these commands: hooks (`core.hooksPath`; none of the
 //! commands ran one in testing, `status`, which did, is never run, and
 //! `--no-optional-locks` stops opportunistic index writes) and editors.
@@ -931,7 +948,7 @@ fn unreadable(path: &Path, what: impl std::fmt::Display) -> Refusal {
 }
 
 /// A small metadata file, lossily decoded.
-fn read_metadata_file(path: &Path) -> Result<String, Refusal> {
+pub(crate) fn read_metadata_file(path: &Path) -> Result<String, Refusal> {
     let file = fs::File::open(path).map_err(|e| unreadable(path, e))?;
     let mut bytes = Vec::new();
     file.take(MAX_METADATA_FILE + 1)

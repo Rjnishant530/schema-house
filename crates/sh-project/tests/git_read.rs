@@ -21,8 +21,8 @@ use sh_project::git::{
 };
 use sh_project::git_read::MAX_LOG_COMMITS;
 use sh_project::{
-    BlobRead, CancelToken, DirRead, FullRefName, GitReadError, GitReader, MergeBase, Oid,
-    ProcessGitRunner, RefKind, TreeEntryKind, UnavailableReason,
+    BlobRead, CancelToken, Checkout, DirRead, FullRefName, GitReadError, GitReader, MergeBase, Oid,
+    ProcessGitRunner, RefKind, TreeEntryKind, UnavailableReason, WorktreeHead,
 };
 
 const SNAP: &str = "db/schemahouse.snapshot.json";
@@ -412,6 +412,169 @@ fn refs_list_branches_remotes_and_peeled_tags() {
     let name = FullRefName::parse("refs/tags/v1").unwrap();
     assert_eq!(r.resolve_ref(&name).unwrap(), oid(&f.c1));
     assert_hardened(&rec.calls());
+}
+
+#[test]
+fn local_branches_say_which_worktree_has_them() {
+    require_git!();
+    let f = fixture();
+    f.repo.git(&["branch", "free"]);
+    let elsewhere = tempfile::tempdir().unwrap();
+    let wt = elsewhere.path().join("wt");
+    f.repo
+        .git(&["worktree", "add", "-q", wt.to_str().unwrap(), "main"]);
+    let rec = Recorder::new();
+    let r = open(&rec, &f.repo);
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap();
+    let got: Vec<(String, Option<PathBuf>)> = r
+        .local_branches(100)
+        .unwrap()
+        .into_iter()
+        .map(|b| {
+            let at = match b.checkout {
+                Checkout::Free => None,
+                Checkout::Local(p) => Some(canon(&p)),
+                Checkout::Network => panic!("{} is local", b.name),
+            };
+            (b.name, at)
+        })
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("free".to_string(), None),
+            ("main".to_string(), Some(canon(&wt))),
+            ("trunk".to_string(), Some(canon(f.repo.root()))),
+        ]
+    );
+    assert_eq!(r.local_branches(1).unwrap().len(), 1);
+    assert_hardened(&rec.calls());
+}
+
+#[test]
+fn worktrees_list_the_main_one_first_with_their_heads() {
+    require_git!();
+    let f = fixture();
+    let elsewhere = tempfile::tempdir().unwrap();
+    let wt = elsewhere.path().join("wt");
+    let detached = elsewhere.path().join("det");
+    let gone = elsewhere.path().join("gone");
+    f.repo
+        .git(&["worktree", "add", "-q", wt.to_str().unwrap(), "main"]);
+    f.repo.git(&[
+        "worktree",
+        "add",
+        "-q",
+        "--detach",
+        detached.to_str().unwrap(),
+        &f.c1,
+    ]);
+    f.repo
+        .git(&["worktree", "add", "-q", "-b", "old", gone.to_str().unwrap()]);
+    std::fs::remove_dir_all(&gone).unwrap();
+    let rec = Recorder::new();
+    let r = open(&rec, &f.repo);
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let got: Vec<(PathBuf, WorktreeHead, bool)> = r
+        .worktrees()
+        .unwrap()
+        .into_iter()
+        .map(|w| (canon(&w.path), w.head, w.prunable))
+        .collect();
+    // Linked worktrees come in path order; the deleted one is spelled with
+    // its resolved parent.
+    let base = canon(elsewhere.path());
+    assert_eq!(
+        got,
+        [
+            (
+                canon(f.repo.root()),
+                WorktreeHead::Branch("trunk".into()),
+                false
+            ),
+            (
+                base.join("det"),
+                WorktreeHead::Detached(f.c1[..12].into()),
+                false
+            ),
+            (base.join("gone"), WorktreeHead::Branch("old".into()), true),
+            (base.join("wt"), WorktreeHead::Branch("main".into()), false),
+        ]
+    );
+    assert_hardened(&rec.calls());
+}
+
+#[test]
+fn a_worktree_recorded_on_a_network_path_refuses_the_list() {
+    require_git!();
+    let f = fixture();
+    let record = f.repo.root().join(".git/worktrees/far");
+    std::fs::create_dir_all(&record).unwrap();
+    std::fs::write(record.join("gitdir"), "//server/share/far/.git\n").unwrap();
+    std::fs::write(record.join("HEAD"), format!("{}\n", f.c1)).unwrap();
+    let rec = Recorder::new();
+    let r = open(&rec, &f.repo);
+    let before = rec.calls().len();
+    assert!(matches!(r.worktrees(), Err(GitReadError::Failed(m)) if m.contains("network path")));
+    assert_eq!(rec.calls().len(), before, "git never ran");
+}
+
+#[test]
+fn switch_branch_checks_out_without_running_hooks() {
+    require_git!();
+    let f = fixture();
+    let hooks = f.repo.root().join(".git/hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let marker = f.repo.root().join("hook-ran");
+    marker_script(&hooks, "post-checkout", &marker);
+    let rec = Recorder::new();
+    let r = open(&rec, &f.repo);
+    r.switch_branch("main").unwrap();
+    assert_eq!(
+        f.repo.git(&["symbolic-ref", "--short", "HEAD"]).trim(),
+        "main"
+    );
+    assert!(
+        f.repo.root().join("other.txt").exists(),
+        "main's files are checked out"
+    );
+    assert!(!marker.exists(), "post-checkout must not run");
+    assert_hardened(&rec.calls());
+}
+
+#[test]
+fn switch_branch_reports_why_git_refused() {
+    require_git!();
+    let f = fixture();
+    let elsewhere = tempfile::tempdir().unwrap();
+    let wt = elsewhere.path().join("wt");
+    f.repo
+        .git(&["worktree", "add", "-q", wt.to_str().unwrap(), "main"]);
+    f.repo.git(&["branch", "side", &f.c1]);
+    let rec = Recorder::new();
+    let r = open(&rec, &f.repo);
+    // Another worktree has `main`.
+    let held = r.switch_branch("main").unwrap_err();
+    assert!(held.to_string().contains("worktree"), "{held}");
+    // A local change `side` would overwrite (c1's snapshot differs).
+    f.repo.write(SNAP, b"{\"v\": 99}\n");
+    let dirty = r.switch_branch("side").unwrap_err();
+    assert!(dirty.to_string().contains("overwritten"), "{dirty}");
+    assert_eq!(
+        f.repo.git(&["symbolic-ref", "--short", "HEAD"]).trim(),
+        "trunk"
+    );
+    // Not a branch name: refused before git runs.
+    let before = rec.calls().len();
+    assert!(matches!(
+        r.switch_branch("a..b"),
+        Err(GitReadError::InvalidRef(_))
+    ));
+    assert!(matches!(
+        r.switch_branch("origin/nope"),
+        Err(GitReadError::Failed(_))
+    ));
+    assert_eq!(rec.calls().len(), before + 1);
 }
 
 #[test]

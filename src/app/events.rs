@@ -13,8 +13,8 @@ use sh_engine::EngineStatus;
 use sh_layout::LayoutResult;
 use sh_model::{DiagramDoc, Dialect, QualifiedName, SchemaModel, WriteOutcome};
 use sh_project::{
-    BuildError, BuildProgress, BuildResult, FileWatchEvent, GitStatus, OpenOutcome, ProjectError,
-    ProjectStatus, SavedBuild, UpdatePreview, WatchEvent,
+    BuildError, BuildProgress, BuildResult, FileWatchEvent, GitReadError, GitStatus, OpenOutcome,
+    ProjectError, ProjectStatus, SavedBuild, UpdatePreview, WatchEvent,
 };
 
 use super::ai_panel::AiEvent;
@@ -169,6 +169,19 @@ pub enum AppEvent {
         workspace: u64,
         status: GitStatus,
     },
+    /// The git chip's list job finished: worktrees and local branches.
+    /// Dropped when another workspace is open by then.
+    GitBranches {
+        workspace: u64,
+        places: Result<super::git_chip::Places, GitReadError>,
+    },
+    /// The git chip's branch switch finished. Dropped when another
+    /// workspace is open by then.
+    BranchSwitched {
+        workspace: u64,
+        branch: String,
+        result: Result<(), GitReadError>,
+    },
     /// The migration provenance job finished (U8, KTD10): `Ok(None)` when
     /// the project has no migration files. Dropped when another workspace is
     /// open or a newer job was started (`job`).
@@ -231,6 +244,8 @@ impl AppEvent {
             | AppEvent::ArrangeReady { workspace, .. }
             | AppEvent::FocusLaidOut { workspace, .. }
             | AppEvent::Git { workspace, .. }
+            | AppEvent::GitBranches { workspace, .. }
+            | AppEvent::BranchSwitched { workspace, .. }
             | AppEvent::Provenance { workspace, .. }
             | AppEvent::Commits { workspace, .. }
             | AppEvent::LintChecked { workspace, .. }

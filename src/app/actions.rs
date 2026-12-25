@@ -140,6 +140,11 @@ pub enum UiAction {
     /// Read the git state of the SchemaHouse files again (git chip popover
     /// opened, window focused). Coalesced with a job already running.
     RefreshGit,
+    /// Read the repository's worktrees and local branches for the git
+    /// chip's lists (popover opened).
+    ListBranches,
+    /// Switch this worktree to a local branch (git chip).
+    SwitchBranch(String),
     /// Ask AI: show the AI panel on the right, or the inspector again.
     ToggleAiPanel,
     // ----- canvas (floating toolbar, KTD11)
